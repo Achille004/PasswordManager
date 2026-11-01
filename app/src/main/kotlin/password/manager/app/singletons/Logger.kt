@@ -17,6 +17,7 @@
  */
 package password.manager.app.singletons
 
+import org.bouncycastle.util.Strings
 import password.manager.app.App
 import password.manager.app.AppConfig
 import password.manager.app.Utils
@@ -36,6 +37,7 @@ object Logger : Singleton() {
     private const val STACKTRACE_FILE_NAME = "stacktrace.log"
     private const val MAX_LOG_FILES = 5
 
+    private val LINE_SEPARATOR = Strings.lineSeparator() // Use system line separator
     private val INITIAL_MESSAGE = String.format(Locale.ENGLISH,
         """
         =========== %s %s by Francesco Marras ===========
@@ -70,7 +72,7 @@ object Logger : Singleton() {
         logWriter = Utils.getFileWriter(loggingPath.resolve(LOG_FILE_NAME), false)
         stacktraceWriter = Utils.getFileWriter(loggingPath.resolve(STACKTRACE_FILE_NAME), false)
 
-        val msg: String = String.format(Locale.ENGLISH, INITIAL_MESSAGE, MSG_DTF.format(LocalDateTime.now())) + "\n"
+        val msg: String = String.format(Locale.ENGLISH, INITIAL_MESSAGE, MSG_DTF.format(LocalDateTime.now())) + LINE_SEPARATOR
         write(logWriter, StringBuilder(msg))
 
         // Log here since doing it in AppConfig would result in circular dependency
@@ -88,7 +90,7 @@ object Logger : Singleton() {
             .append(MSG_DTF.format(LocalDateTime.now()))
             .append(" --- ")
             .append(formattedStr)
-            .append("\n")
+            .append(LINE_SEPARATOR)
 
         write(logWriter, logStrBuilder)
     }
@@ -101,7 +103,7 @@ object Logger : Singleton() {
             .append(MSG_DTF.format(LocalDateTime.now()))
             .append(" >>> ")
             .append(formattedStr)
-            .append("\n")
+            .append(LINE_SEPARATOR)
 
         write(logWriter, logStrBuilder)
     }
@@ -114,7 +116,8 @@ object Logger : Singleton() {
             .append(MSG_DTF.format(LocalDateTime.now()))
             .append(" !!! An exception has been thrown, id=$currentErrCount. See '")
             .append(STACKTRACE_FILE_NAME)
-            .append("' for details.\n")
+            .append("' for details.")
+            .append(LINE_SEPARATOR)
 
         // Write the stack trace to the stacktrace log file
         val stacktraceStrBuilder = StringBuilder()
@@ -122,12 +125,13 @@ object Logger : Singleton() {
             .append(MSG_DTF.format(LocalDateTime.now()))
             .append(" => Exception id=$currentErrCount thrown while executing '")
             .append(getCurrentMethodName(1))
-            .append("', follows error and full stack trace:\n")
+            .append("', follows error and full stack trace:")
+            .append(LINE_SEPARATOR)
 
         try {
             StringWriter().use { sw -> PrintWriter(sw).use { pw ->
                 e.printStackTrace(pw)
-                stacktraceStrBuilder.append(sw).append("\n")
+                stacktraceStrBuilder.append(sw).append(LINE_SEPARATOR)
             } }
         } catch (e1: IOException) {
             e1.printStackTrace()

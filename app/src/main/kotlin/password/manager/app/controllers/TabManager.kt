@@ -32,7 +32,7 @@ import java.util.function.BiConsumer
  * @param T the type of the items associated with the tabs
  * @param U the type of the controllers associated with the tabs
  */
-class TabManager<T, U : AbstractController>(
+internal class TabManager<T, U : AbstractController>(
     private val tabPane: TabPane,
     private val controllerConstructor: Callback<T, U>,
     private val tabInitializer: BiConsumer<Tab, T>

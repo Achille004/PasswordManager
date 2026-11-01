@@ -158,7 +158,7 @@ object Utils {
 
     /**
      * Schedules [action] on the JavaFX Application Thread when the toolkit is running,
-     * or executes it synchronously when it is not (e.g. in unit-test environments).
+     * or executes it synchronously when it is not (e.g., in unit-test environments).
      *
      * Returns a [CompletableFuture] that completes once the action has run, so callers
      * can detect (and propagate) any exception thrown by the action.
@@ -190,7 +190,7 @@ object Utils {
 
     /**
      * Schedules [action] on the JavaFX Application Thread when the toolkit is running,
-     * or executes it synchronously when it is not (e.g. in unit-test environments).
+     * or executes it synchronously when it is not (e.g., in unit-test environments).
      *
      * Returns a [CompletableFuture] that completes once the action has run, so callers
      * can detect (and propagate) any exception thrown by the action.

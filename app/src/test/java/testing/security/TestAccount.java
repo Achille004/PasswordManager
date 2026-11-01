@@ -30,6 +30,7 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 
+import org.bouncycastle.util.Strings;
 import org.junit.jupiter.api.Test;
 
 import password.manager.app.security.Account;
@@ -42,7 +43,7 @@ public class TestAccount {
         String software = "GitHub";
         String username = "testUser";
         String password = "testPassword123";
-        byte[] DEK = "masterPass456".getBytes(StandardCharsets.UTF_8);
+        byte[] DEK = Strings.toUTF8ByteArray("masterPass456");
 
         AccountData expectedData = new AccountData(software, username, password);
         Account account = Account.of(expectedData, DEK);
@@ -65,7 +66,7 @@ public class TestAccount {
                        (password = readBlnsLine(reader)) != null &&
                        (software = readBlnsLine(reader)) != null &&
                        (username = readBlnsLine(reader)) != null) {
-                    byte[] DEK = masterPass.getBytes(StandardCharsets.UTF_8);
+                    byte[] DEK = Strings.toUTF8ByteArray(masterPass);
 
                     AccountData data = new AccountData(software, username, password);
                     Account account = Account.of(data, DEK);
@@ -84,8 +85,8 @@ public class TestAccount {
         String software = "TestApp";
         String username = "user123";
         String password = "secretPass";
-        byte[] correctDEK = "correctMaster".getBytes(StandardCharsets.UTF_8);
-        byte[] wrongDEK = "wrongMaster".getBytes(StandardCharsets.UTF_8);
+        byte[] correctDEK = Strings.toUTF8ByteArray("correctMaster");
+        byte[] wrongDEK = Strings.toUTF8ByteArray("wrongMaster");
 
         AccountData data = new AccountData(software, username, password);
         Account account = Account.of(data, correctDEK);
@@ -103,7 +104,7 @@ public class TestAccount {
     void testNullValues() {
         // Account is written in Kotlin: its parameters are non-nullable, so null arguments coming from Java are
         // rejected by the generated intrinsic null checks, which throw a NullPointerException.
-        byte[] DEK = "masterPass".getBytes(StandardCharsets.UTF_8);
+        byte[] DEK = Strings.toUTF8ByteArray("masterPass");
         assertThrows(NullPointerException.class, () -> Account.of(null, DEK));
 
         AccountData data = new AccountData("software", "user", "password");
@@ -115,7 +116,7 @@ public class TestAccount {
         String software = "App";
         String username = "user";
         String emptyPassword = "";
-        byte[] DEK = "master".getBytes(StandardCharsets.UTF_8);
+        byte[] DEK = Strings.toUTF8ByteArray("master");
 
         AccountData expectedData = new AccountData(software, username, emptyPassword);
         Account account = Account.of(expectedData, DEK);
@@ -130,7 +131,7 @@ public class TestAccount {
     void testLargePassword() throws GeneralSecurityException {
         String software = "TestApp";
         String username = "testUser";
-        byte[] DEK = "master".getBytes(StandardCharsets.UTF_8);
+        byte[] DEK = Strings.toUTF8ByteArray("master");
 
         // Create a 1MiB password
         int MiB = 1024 * 1024;
@@ -152,7 +153,7 @@ public class TestAccount {
         String software = "Test!@#$%^&*()";
         String username = "user<>?:\"{}|";
         String password = "pass\n\r\t\0";
-        byte[] DEK = "master🔒🔑".getBytes(StandardCharsets.UTF_8);
+        byte[] DEK = Strings.toUTF8ByteArray("master🔒🔑");
 
         AccountData expectedData = new AccountData(software, username, password);
         Account account = Account.of(expectedData, DEK);
@@ -165,7 +166,7 @@ public class TestAccount {
 
     @Test
     void testSetDataViaReflection() throws GeneralSecurityException {
-        byte[] DEK = "masterPass456".getBytes(StandardCharsets.UTF_8);
+        byte[] DEK = Strings.toUTF8ByteArray("masterPass456");
 
         AccountData initialData = new AccountData("GitHub", "oldUser", "oldPassword");
         Account account = Account.of(initialData, DEK);
@@ -181,7 +182,7 @@ public class TestAccount {
 
     @Test
     void testCaptureAndRestoreStateViaReflection() throws GeneralSecurityException {
-        byte[] DEK = "masterPass456".getBytes(StandardCharsets.UTF_8);
+        byte[] DEK = Strings.toUTF8ByteArray("masterPass456");
 
         AccountData initialData = new AccountData("GitHub", "oldUser", "oldPassword");
         Account account = Account.of(initialData, DEK);
@@ -198,7 +199,7 @@ public class TestAccount {
 
     @Test
     void testRestoreNullStateViaReflection() throws GeneralSecurityException {
-        byte[] DEK = "masterPass456".getBytes(StandardCharsets.UTF_8);
+        byte[] DEK = Strings.toUTF8ByteArray("masterPass456");
         Account account = Account.of(new AccountData("GitHub", "user", "password"), DEK);
 
         // See testNullValues: the Kotlin intrinsic null check throws a NullPointerException

@@ -23,7 +23,7 @@ import java.util.concurrent.locks.ReadWriteLock
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.withLock
 
-/** Registry with independent lifecycle, also usable by tests without touching application state. */
+/** Registry with an independent lifecycle, also usable by tests without touching the application state. */
 class SingletonRegistry {
     companion object {
         /** Registry for the application process; tests can create isolated registries. */
@@ -49,8 +49,8 @@ class SingletonRegistry {
 
     /**
      * Registers and returns the supplied singleton object.
-     * @throws IllegalStateException if another instance of the class is already registered or
-     * registration races with an in-progress shutdown.
+     * @throws IllegalStateException if another instance of the class is already registered, or registration races
+     * with an in-progress shutdown.
      */
     fun <T : Singleton> register(instance: T): T {
         val cls = instance.javaClass

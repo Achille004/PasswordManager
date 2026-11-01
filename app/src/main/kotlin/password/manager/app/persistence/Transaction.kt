@@ -25,24 +25,23 @@ import java.util.concurrent.atomic.AtomicReference
 /**
  * Represents a transaction that encapsulates a series of operations that can be committed or rolled back.
  *
- * Operations are registered through [addOperation] as futures that are already running, each together with
- * the action that undoes it. This class executes nothing itself: who runs the operations, and on which
- * threads, is entirely the caller's concern, and a transaction is only the bookkeeping around them.
- * [commit] waits for all of them and succeeds only if every one of them did; otherwise the undo actions
- * are executed in reverse order of registration.
+ * Operations are registered through [addOperation] as futures that are already running, each together with the action
+ * that undoes it. This class executes nothing itself: who runs the operations, and on which threads, is entirely the
+ * caller's concern, and a transaction is only the surrounding bookkeeping.
+ * [commit] waits for all of them and succeeds only if every one of them did; otherwise the undo actions are executed
+ * in reverse order of registration.
  *
  * Thread safety comes in two halves.
  *
- * The caller is responsible for registration: every [addOperation] call must come from the same thread, and
- * all of them must happen before [commit]. Registering an operation concurrently with a commit is not
- * supported, because the commit captures the set of operations at the moment it starts: an operation that
- * arrives later would still run, but no one would wait for it or notice its failure.
+ * The caller is responsible for registration: every [addOperation] call must come from the same thread, and all of them
+ * must happen before [commit]. Registering an operation concurrently with a commit is not supported, because the commit
+ * captures the set of operations at the moment it starts: an operation that arrives later would still run, but no one
+ * would wait for it or notice its failure.
  *
- * This class is responsible for everything from the commit onwards, which is genuinely concurrent: [commit]
- * completes on whichever thread finishes the last operation, and [rollback] may be called from yet another
- * one. Every transition between lifecycle states is therefore a compare-and-set, which is what guarantees
- * that a transaction is committed or rolled back at most once, that the undo actions never run twice, and
- * that a committed transaction is never undone.
+ * This class is responsible for everything from the commit onwards, which is genuinely concurrent: [commit] completes
+ * on whichever thread finishes the last operation, and [rollback] may be called from yet another one. Every transition
+ * between lifecycle states is therefore a compare-and-set, which is what guarantees that a transaction is committed or
+ * rolled back at most once, that the undo actions never run twice, and that a committed transaction is never undone.
  */
 class Transaction
 /**
@@ -68,12 +67,12 @@ class Transaction
     /**
      * Adds an already running operation to this transaction with an optional rollback action.
      *
-     * The future is registered as it is, without being wrapped in anything: the transaction waits for the
-     * operation itself, and sees its failure or cancellation unaltered. As described in the class
-     * documentation, this must be called from the single registering thread, and before [commit].
+     * The future is registered as it is, without being wrapped in anything: the transaction waits for the operation
+     * itself and sees its failure or cancellation unaltered. As described in the class documentation, this must be
+     * called from the single registering thread, and before [commit].
      *
-     * Since the caller is the one who started the operation, a rejected registration leaves it running:
-     * undoing it is then up to the caller, as is honouring the contract that makes this impossible.
+     * Since the caller is the one who started the operation, a rejected registration leaves it running: undoing it is
+     * then up to the caller, as is honoring the contract that makes this impossible.
      *
      * @param T the type of the operation result
      * @param operation the future to await as part of this transaction
@@ -89,7 +88,7 @@ class Transaction
             State.ROLLED_BACK -> error("Transaction has already been rolled back")
         }
 
-        // A single append keeps an operation and its undo action inseparable: with two lists there was
+        // A single `append` keeps an operation and its undo action inseparable: with two lists there was
         // a window in which a concurrent commit could see the operation but not yet its rollback
         return operation.also { future: CompletableFuture<T?> ->
             operations.add(Operation(future, rollback))
@@ -121,7 +120,7 @@ class Transaction
                 }
             }
             .handle { noneFailed: Boolean?, error: Throwable? ->
-                // When no operation has failed it also means no exception has been thrown.
+                // When no operation has failed, it also means no exception has been thrown.
                 // The CAS is what makes the outcome final: it loses only against a concurrent rollback
                 val success = (noneFailed == true)
                         && state.compareAndSet(State.COMMITTING, State.COMMITTED)
@@ -141,10 +140,10 @@ class Transaction
 
     /**
      * Rolls back the transaction by executing all registered rollback actions in reverse order.
-     * This should not be called directly; it is automatically invoked if commit fails.
+     * This should not be called directly; it is automatically invoked if the commit fails.
      *
-     * Rolling back an in-flight commit is allowed and makes that commit report failure. A committed
-     * or already rolled back transaction is left untouched, so the actions never run twice.
+     * Rolling back an in-flight commit is allowed and makes that commit report a failure. A committed or already rolled
+     * back transaction is left untouched, so the actions never run twice.
      */
     fun rollback() {
         // Fast path out of a terminal state, where a positive check needs no CAS to be trusted
@@ -168,18 +167,18 @@ class Transaction
     }
 
     /**
-     * Lifecycle of a transaction. COMMITTING is the window in which the operations are being awaited:
-     * it accepts no new operation and can still be turned into a rollback, but never into a second commit.
+     * Lifecycle of a transaction. COMMITTING is the window in which the operations are being awaited: it accepts no new
+     * operation and can still be turned into a rollback, but never into a second commit.
      *
      * COMMITTED and ROLLED_BACK are terminal states: the transaction is no longer usable and cannot be changed.
-     * A positive check on these two can therefore be trusted without a CAS; a negative one cannot,
-     * and must fall through to the compare-and-set that follows.
+     * A positive check on these two can therefore be trusted without a CAS; a negative one cannot, and must fall
+     * through to the compare-and-set that follows.
      */
     private enum class State { ACTIVE, COMMITTING, COMMITTED, ROLLED_BACK }
 
     /**
-     * An operation and the action that undoes it. Holding them in one element is what makes their
-     * registration atomic: a list of pairs can only ever be appended to as a whole.
+     * An operation and the action that undoes it. Holding them in one element is what makes their registration atomic:
+     * a list of pairs can only ever be appended to as a whole.
      */
     private data class Operation(val future: CompletableFuture<*>, val rollback: Runnable?)
 }

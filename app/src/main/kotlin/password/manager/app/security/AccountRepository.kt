@@ -36,13 +36,13 @@ import java.util.concurrent.CompletableFuture
  * Transactional operations (create, update, delete, and unlock) run asynchronously on virtual threads.
  * Password reads are asynchronous on the default [CompletableFuture] executor to prevent blocking the JavaFX UI thread.
  *
- * The repository maintains an [ObservableList] of accounts, allowing UI components
- * to react to changes automatically. Encryption and decryption operations are performed
- * in background threads and return [CompletableFuture] objects for handling results.
+ * The repository maintains an [ObservableList] of accounts, allowing UI components to react to changes automatically.
+ * Encryption and decryption operations are performed in background threads and return [CompletableFuture] objects for
+ * handling results.
  *
- * Thread Safety: This class is thread-safe. All transactional operations properly synchronize
- * access to the internal account list. Each transaction is isolated, and the repository uses
- * the Memento pattern to capture and restore account state for proper rollback support.
+ * Thread Safety: This class is thread-safe. All transactional operations properly synchronize access to the internal
+ * account list. Each transaction is isolated, and the repository uses the Memento pattern to capture and restore
+ * account state for proper rollback support.
  * However, note that individual [password.manager.app.persistence.Transaction] objects
  * are NOT thread-safe and should not be shared between threads.
  *
@@ -177,7 +177,7 @@ class AccountRepository(private val userPreferences: UserPreferences) : AutoClos
      */
     fun remove(account: Account): CompletableFuture<Boolean?> {
         // Although DEK is not used in this method, we check it to ensure that the master password has been verified
-        // before allowing any modifications to the accounts list.
+        // before allowing any modifications to the account list.
         userPreferences.dek
 
         val originalIndex: Int = synchronized(accounts) {
@@ -216,7 +216,7 @@ class AccountRepository(private val userPreferences: UserPreferences) : AutoClos
      * The operation is performed as a single transaction that attempts to unlock each account. If any account fails to
      * unlock, all accounts are rolled back to their original locked state.
      *
-     * @param legacyMasterPassword the master password for legacy accounts, can be null if not in legacy mode.
+     * @param legacyMasterPassword the master password for legacy accounts can be null if not in legacy mode.
      * @return a CompletableFuture that completes with true if all accounts were successfully unlocked, false if any account failed to unlock
      */
     fun unlockAll(legacyMasterPassword: String?): CompletableFuture<Boolean> {

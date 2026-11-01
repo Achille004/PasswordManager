@@ -18,7 +18,7 @@ import kotlin.concurrent.withLock
  * [ExecutorService]: [shutdown] is a blocking close that also waits for external operations, while the standard
  * executor contract makes [ExecutorService.shutdown] initiate shutdown and return.
  */
-class TrackedExecutor(private val threadNamePrefix: String) : Executor {
+internal class TrackedExecutor(private val threadNamePrefix: String) : Executor {
     private val isWorkerThread = ThreadLocal.withInitial { false }
     private val lifecycleLock = ReentrantLock()
     private val inFlight = HashSet<CompletableFuture<Unit>>()
@@ -42,8 +42,8 @@ class TrackedExecutor(private val threadNamePrefix: String) : Executor {
         get() = lifecycleLock.withLock { !acceptingOperations }
 
     /**
-     * Whether the underlying executor has terminated, and all tracked operations have settled,
-     * including operations that delegate work to another executor.
+     * Whether the underlying executor has terminated, and all tracked operations have settled, including operations
+     * that delegate work to another executor.
      */
     val isTerminated: Boolean
         get() = lifecycleLock.withLock { executor.isTerminated && inFlight.isEmpty() }

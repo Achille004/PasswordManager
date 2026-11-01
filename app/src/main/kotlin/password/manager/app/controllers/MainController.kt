@@ -66,10 +66,14 @@ class MainController : AbstractController() {
     private lateinit var folderButton: Button
 
     // Keep views cached once they are loaded
-    private lateinit var managerPane: Pane
-    private lateinit var settingsPane: Pane
-    private lateinit var managerController: AbstractController
-    private lateinit var settingsController: AbstractController
+    private val managerView: Pair<ManagerController, Pane> by lazy {
+        val controller = ManagerController()
+        controller to (Utils.loadFxml(controller) as Pane)
+    }
+    private val settingsView: Pair<SettingsController, Pane> by lazy {
+        val controller = SettingsController()
+        controller to (Utils.loadFxml(controller) as Pane)
+    }
 
     override fun initialize(location: URL?, resources: ResourceBundle?) {
         Logger.addDebug("Initializing %s", javaClass.getSimpleName())
@@ -90,12 +94,10 @@ class MainController : AbstractController() {
             }
         }
 
-        val controller = ManagerController()
-        managerPane = Utils.loadFxml(controller) as Pane
-        managerController = controller
-
         createAutosavePopup()
-        swapOnMainPane(managerController, managerPane)
+
+        val (controller, pane) = managerView
+        swapOnMainPane(controller, pane)
     }
 
     override val fxmlPath = "/fxml/main.fxml"
@@ -120,19 +122,13 @@ class MainController : AbstractController() {
 
     @FXML
     fun settingsNavBarAction(event: ActionEvent?) {
-        // Load lazily: `lateinit` properties can be checked before access with `::property.isInitialized`
-        if (!::settingsPane.isInitialized || !::settingsController.isInitialized) {
-            val controller = SettingsController()
-            val pane = Utils.loadFxml(controller) as Pane
-            settingsController = controller
-            settingsPane = pane
-        }
-
         isSettingsOpen = !isSettingsOpen
         if (isSettingsOpen) {
+            val (settingsController, settingsPane) = settingsView
             swapOnMainPane(settingsController, settingsPane)
             settingsButtonImageView.image = backImage
         } else {
+            val (managerController, managerPane) = managerView
             swapOnMainPane(managerController, managerPane)
             settingsButtonImageView.image = settingsImage
         }

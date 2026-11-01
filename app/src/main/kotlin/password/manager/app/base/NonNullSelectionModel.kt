@@ -31,7 +31,7 @@ import javafx.scene.control.SingleSelectionModel
  * requests while that item remains in [items]. If the item is removed, the selection can be cleared
  * normally.
  */
-class NonNullSelectionModel<T>(
+internal class NonNullSelectionModel<T>(
     private val items: ObservableList<T>
 ) : SingleSelectionModel<T>() {
     init {

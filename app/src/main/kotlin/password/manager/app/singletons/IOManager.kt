@@ -28,6 +28,7 @@ import javafx.scene.control.Alert
 import javafx.scene.control.ButtonType
 import password.manager.app.AppConfig
 import password.manager.app.Utils
+import password.manager.app.Utils.runOnFx
 import password.manager.app.base.SortingOrder
 import password.manager.app.base.SupportedLocale
 import password.manager.app.security.*
@@ -242,7 +243,7 @@ object IOManager : Singleton() {
         }
 
         Logger.addInfo("Saving data...")
-        Platform.runLater { savingProperty.set(SaveState.SAVING) }
+        updateSavingState(SaveState.SAVING)
 
         // Change preemptively to avoid losing if changes are added during save
         hasChanged.set(false)
@@ -250,11 +251,16 @@ object IOManager : Singleton() {
         try {
             saveDataFile(DATA_FILE)
             Logger.addInfo("Save OK")
-            Platform.runLater { savingProperty.set(SaveState.SUCCESS) }
+            updateSavingState(SaveState.SUCCESS)
         } catch (e: IOException) {
             Logger.addError(e)
-            Platform.runLater { savingProperty.set(SaveState.ERROR) }
+            updateSavingState(SaveState.ERROR)
         }
+    }
+
+    private fun updateSavingState(state: SaveState) {
+        runOnFx { savingProperty.set(state) }
+            .whenComplete { _, error -> if (error != null) Logger.addError(error) }
     }
     // #endregion
 
@@ -333,7 +339,7 @@ object IOManager : Singleton() {
      * @implNote This method is not thread-safe. Calls must be serialized with password changes.
      *
      * @param masterPassword the master password to authenticate
-     * @return `true` if the password is valid and the user was not already authenticated;
+     * @return `true` if the password is valid and the user was not yet authenticated;
      * `false` if already authenticated or the password is invalid
      */
     fun authenticate(masterPassword: String?): Boolean {

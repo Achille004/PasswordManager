@@ -25,7 +25,5 @@ abstract class Singleton : AutoCloseable {
      * Registers this fully initialized object with the application registry.
      * Call from the end of a concrete object's initializer, not from this base class constructor.
      */
-    protected fun registerSingleton() {
-        SingletonRegistry.global.register(this)
-    }
+    protected fun registerSingleton() = SingletonRegistry.global.register(this)
 }

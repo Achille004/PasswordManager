@@ -21,6 +21,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import javafx.beans.property.ObjectProperty
 import javafx.beans.property.SimpleObjectProperty
+import org.bouncycastle.util.Arrays
 import org.jetbrains.annotations.Contract
 import password.manager.app.base.*
 import password.manager.app.singletons.Logger
@@ -31,7 +32,6 @@ import tools.jackson.databind.ValueDeserializer
 import tools.jackson.databind.annotation.JsonDeserialize
 import tools.jackson.databind.node.ObjectNode
 import java.security.GeneralSecurityException
-import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
 
@@ -188,7 +188,7 @@ class UserPreferences {
          * the same instance used internally, but it should be treated as read-only by callers outside this class.
          *
          * @return the not-null DEK
-         * @throws IllegalStateException if the DEK is not available (i.e. the password has not been verified yet).
+         * @throws IllegalStateException if the DEK is not available (i.e., the password has not been verified yet).
          */
         @JvmName("getDEK") @JvmSynthetic @Synchronized @JsonIgnore
         get() = checkNotNull(dekLocal) {
@@ -200,13 +200,12 @@ class UserPreferences {
     /**
      * Verifies the given password against the stored credential.
      *
-     * For instances loaded from the legacy hash-based format, the password is checked
-     * against the stored hash; on success the instance is transparently upgraded to the
-     * DEK-based format with a freshly generated salt (keeping the same master password).
+     * For instances loaded from the legacy hash-based format, the password is checked against the stored hash; on
+     * success the instance is transparently upgraded to the DEK-based format with a freshly generated salt (keeping
+     * the same master password).
      *
-     * For instances in the current DEK-based format, AES-GCM authentication serves as
-     * the implicit password check: if decryption succeeds the DEK is retained in memory
-     * and can be retrieved via [.getDEK].
+     * For instances in the current DEK-based format, AES-GCM authentication serves as the implicit password check: if
+     * decryption succeeds, the DEK is retained in memory and can be retrieved from [dek].
      *
      * @return `true` if the password is not null and correct, `false` otherwise.
      * @throws IllegalStateException if no password has been set.
@@ -224,7 +223,7 @@ class UserPreferences {
             // Legacy mode: verify by comparing hashes
             val salt = checkNotNull(legacySalt) { "Legacy password salt is missing" }
             val hashedInput = this.securityVersion.hash(passwordToVerify, salt)
-            val match = MessageDigest.isEqual(legacyHashedPassword, hashedInput)
+            val match = Arrays.constantTimeAreEqual(legacyHashedPassword, hashedInput)
 
             if (match) {
                 // Upgrade to DEK format; setPassword generates a new random salt
@@ -261,12 +260,11 @@ class UserPreferences {
     /**
      * Sets (or changes) the master password.
      *
-     *  * If no DEK exists yet (first-time setup), a new random DEK is generated.
-     *  * Otherwise the existing DEK is re-encrypted under the new password,
-     * so already-encrypted account data remains intact.
+     * If no DEK exists yet (first-time setup), a new random DEK is generated.
+     * Otherwise, the existing DEK is re-encrypted under the new password, so already-encrypted account data remains intact.
      *
-     * A fresh random salt and IV are always generated so the derived key changes
-     * even when the same password is reused (important for the legacy → DEK upgrade path).
+     * A fresh random salt and IV are always generated, so the derived key changes even when the same password is reused
+     * (important for the legacy → DEK upgrade path).
      */
     @Synchronized
     private fun setPassword(password: String) {
@@ -295,10 +293,9 @@ class UserPreferences {
     }
 
     /**
-     * Custom Jackson deserializer that handles both the legacy hash-based format
-     * (JSON field `hashedPassword`) and the current DEK-based format
-     * (JSON field `pwEncDek`), allowing existing data files to be loaded
-     * and transparently upgraded on first authenticated access.
+     * Custom Jackson deserializer that handles both the legacy hash-based format (JSON field `hashedPassword`) and the
+     * current DEK-based format (JSON field `pwEncDek`), allowing existing data files to be loaded and transparently
+     * upgraded on first authenticated access.
      */
     class Deserializer : ValueDeserializer<UserPreferences?>() {
         @Throws(JacksonException::class)

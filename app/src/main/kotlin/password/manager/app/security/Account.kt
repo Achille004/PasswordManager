@@ -21,6 +21,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import javafx.beans.property.ReadOnlyStringProperty
 import javafx.beans.property.ReadOnlyStringWrapper
+import org.bouncycastle.util.Strings
 import password.manager.app.Utils.runOnFx
 import password.manager.app.base.SecurityVersion
 import tools.jackson.core.JacksonException
@@ -29,7 +30,6 @@ import tools.jackson.databind.DeserializationContext
 import tools.jackson.databind.ValueDeserializer
 import tools.jackson.databind.annotation.JsonDeserialize
 import tools.jackson.databind.node.ObjectNode
-import java.nio.charset.StandardCharsets
 import java.security.GeneralSecurityException
 import java.util.concurrent.locks.Lock
 import java.util.concurrent.locks.ReadWriteLock
@@ -107,7 +107,8 @@ class Account {
         this.encPassword = ByteArray(0)
         this.pIv = ByteArray(IV_LENGTH)
 
-        // By default, we assume the account is not fully encrypted until proven otherwise (i.e., when reading data, if software and username salts are present, we set this flag to true)
+        // By default, we assume the account is not fully encrypted until proven otherwise (i.e., when reading data, if
+        // software and username salts are present, we set this flag to true)
         this.isFullyEncrypted = false
     }
 
@@ -190,8 +191,8 @@ class Account {
         require(encryptedPassword.isNotEmpty()) { "Encrypted password cannot be empty" }
         require(iv.size == IV_LENGTH) { "IV should be exactly $IV_LENGTH bytes long" }
 
-        this.encSoftware = software.toByteArray(StandardCharsets.UTF_8)
-        this.encUsername = username.toByteArray(StandardCharsets.UTF_8)
+        this.encSoftware = Strings.toUTF8ByteArray(software)
+        this.encUsername = Strings.toUTF8ByteArray(username)
 
         runOnFx {
             this.softwareWrapper.set(software)
@@ -204,7 +205,7 @@ class Account {
         // next save, at which point the account behaves identically to a modern one.
         this.kdfSalt =
             if (kdfSalt?.size == SALT_LENGTH) kdfSalt.clone()
-            else (software + username).toByteArray(StandardCharsets.UTF_8)
+            else Strings.toUTF8ByteArray(software + username)
         iv.copyInto(this.pIv)
 
         this.encPassword = encryptedPassword
@@ -308,8 +309,8 @@ class Account {
             plainPassword = AES.decryptStringAES(encPassword, pKey, pIv)
         } else {
             // Decrypt only password
-            plainSoftware = String(encSoftware, StandardCharsets.UTF_8)
-            plainUsername = String(encUsername, StandardCharsets.UTF_8)
+            plainSoftware = Strings.fromUTF8ByteArray(encSoftware)
+            plainUsername = Strings.fromUTF8ByteArray(encUsername)
             // Use DEK as it was with master password derived key
             plainPassword = AES.decryptStringAES(encPassword, dek, pIv)
         }

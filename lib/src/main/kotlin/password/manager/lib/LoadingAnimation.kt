@@ -19,12 +19,14 @@ package password.manager.lib
 
 import javafx.animation.KeyFrame
 import javafx.animation.Timeline
+import javafx.application.Platform
 import javafx.util.Duration
 import java.lang.reflect.Method
 import java.util.*
 
 /**
  * Utility class to manage loading animations for CustomPasswordField elements.
+ * All operations that access elements must run on the JavaFX Application Thread.
  */
 object LoadingAnimation {
     private val LOAD_ANIM_TIME_UNIT: Duration = Duration.millis(125.0)
@@ -39,6 +41,10 @@ object LoadingAnimation {
     @Synchronized
     @JvmStatic
     fun start(element: Any) {
+        check(Platform.isFxApplicationThread()) {
+            "Loading animations must be started on the JavaFX Application Thread"
+        }
+
         check(!elementMap.containsKey(element)) { "Loading animation is already running for this element" }
 
         val wrappedElement =
@@ -67,6 +73,10 @@ object LoadingAnimation {
     @Synchronized
     @JvmStatic
     fun stop(element: Any) {
+        check(Platform.isFxApplicationThread()) {
+            "Loading animations must be stopped on the JavaFX Application Thread"
+        }
+
         val wrappedElement: ElementWithDisabler = checkNotNull(elementMap.remove(element)) {
             "Cannot stop loading animation for an element that was not started"
         }

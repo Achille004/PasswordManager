@@ -30,6 +30,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import org.bouncycastle.util.Strings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,7 @@ import testing.TestingUtils;
 public class TestAccountRepository {
 
     private static final String DEFAULT_MASTER_PASSWORD = "MasterPassword123!";
-    private static final byte[] DEFAULT_DEK = DEFAULT_MASTER_PASSWORD.getBytes(StandardCharsets.UTF_8);
+    private static final byte[] DEFAULT_DEK = Strings.toUTF8ByteArray(DEFAULT_MASTER_PASSWORD);
 
     private UserPreferences userPreferences;
     private AccountRepository repository;

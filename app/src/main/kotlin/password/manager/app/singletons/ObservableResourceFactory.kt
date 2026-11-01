@@ -17,7 +17,6 @@
  */
 package password.manager.app.singletons
 
-import javafx.beans.binding.Bindings
 import javafx.beans.binding.StringBinding
 import javafx.beans.property.ObjectProperty
 import javafx.beans.property.SimpleObjectProperty
@@ -72,8 +71,8 @@ object ObservableResourceFactory : Singleton() {
             activeEmptyFieldPromptCount = count
         }
 
-        // This will be the "placeholder" ResourceBundle until a locale is set
-        val emptyResourceBundle: ResourceBundle = ResourceBundle.getBundle(LANG_BUNDLE_RESOURCE)
+        // Use the default supported locale until the saved application locale is loaded.
+        val emptyResourceBundle: ResourceBundle = ResourceBundle.getBundle(LANG_BUNDLE_RESOURCE, SupportedLocale.DEFAULT.locale)
         this.resourcesInternal.set(emptyResourceBundle)
 
         registerSingleton()

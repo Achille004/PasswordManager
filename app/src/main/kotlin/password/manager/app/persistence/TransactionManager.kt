@@ -28,16 +28,16 @@ import java.util.function.Supplier
 /**
  * Manages the lifecycle of transactions and provides a convenient API for transactional operations.
  *
- * This manager creates transactions and drives them to their outcome, committing them when every operation
- * has succeeded and rolling them back otherwise. A transaction itself is never handed out: it exists only
- * for the duration of the call that created it.
+ * This manager creates transactions and drives them to their outcome, committing them when every operation has
+ * succeeded and rolling them back otherwise. A transaction itself is never handed out: it exists only for the duration
+ * of the call that created it.
  *
- * The API comes in two families, both of which take the work as a factory, invoked once the transaction
- * exists. The `execute` ones take the operation itself and start it on a virtual thread executor owned by
- * this manager. The `complete` ones take something that starts the operation elsewhere and returns its
- * future, which they only await; they are what a caller needs when the work belongs to another thread,
- * such as the JavaFX application one. Both families have a `Batch` variant that puts one operation per
- * element of a collection, or of an array, into a single transaction.
+ * The API comes in two families, both of which take the work as a factory, invoked once the transaction exists. The
+ * `execute` ones take the operation itself and start it on a virtual thread executor owned by this manager. The
+ * `complete` ones take something that starts the operation elsewhere and returns its future, which they only await;
+ * they are what a caller needs when the work belongs to another thread, such as the JavaFX application one. Both
+ * families have a `Batch` variant that puts one operation per element of a collection, or of an array, into a single
+ * transaction.
  *
  * Thread Safety: This class is thread-safe. Multiple transactions can be executed concurrently.
  */
@@ -69,8 +69,8 @@ class TransactionManager {
     /**
      * Starts an operation on this manager's executor so that it can be registered into a transaction.
      *
-     * A [Transaction] runs nothing on its own: it awaits futures that are already in flight. This is the
-     * counterpart that starts those operations on the manager's executor.
+     * A [Transaction] runs nothing on its own: it awaits futures that are already in flight. This is the counterpart
+     * that starts those operations on the manager's executor.
      *
      * @param T the return type of the operation
      * @param operation the operation to start
@@ -83,21 +83,21 @@ class TransactionManager {
     /**
      * Runs a function against a fresh transaction and drives that transaction to its outcome.
      *
-     * The transaction is automatically committed if the function completes successfully,
-     * or rolled back if an exception occurs.
+     * The transaction is automatically committed if the function completes successfully, or rolled back if an exception
+     * occurs.
      *
-     * This is the general form every public one is built on, and the only place where a [Transaction] is
-     * handed out. It stays private so that a transaction cannot outlive the call that created it, and it
-     * is deliberately named apart from them: it takes the transaction itself, not the work to run in one.
+     * This is the general form every public one is built on, and the only place where a [Transaction] is handed out. It
+     * stays private so that a transaction cannot outlive the call that created it, and it is deliberately named apart
+     * from them: it takes the transaction itself, not the work to run in one.
      *
-     * A manager that is shutting down starts nothing: the function is not even applied, and the returned
-     * future fails with an IllegalStateException.
+     * A manager that is shutting down starts nothing: the function is not even applied, and the returned future fails
+     * with an IllegalStateException.
      *
      * @param T the return type of the function
      * @param transactionFunction the function to execute within the transaction context
      * @param description a description of the transaction for logging purposes
-     * @return a CompletableFuture that completes with the result of the function, with null if the
-     *     transaction was rolled back, or exceptionally if the function or one of its operations failed
+     * @return a CompletableFuture that completes with the result of the function, with null if the transaction was
+     *         rolled back, or exceptionally if the function or one of its operations failed
      */
     private fun <T> withTransaction(
         transactionFunction: Function<Transaction, CompletableFuture<T?>>,
@@ -133,18 +133,17 @@ class TransactionManager {
      * This ensures that no operation runs if the transaction could not be opened, and any failure to start the
      * operation is reported as a failed transaction instead of being thrown to the caller.
      *
-     * The future it returns is registered as it is, without being wrapped in another task: the pipeline
-     * stays asynchronous end to end, and the failure the transaction reports is the one the operation
-     * produced. The transaction is committed if the operation succeeds and rolled back if it fails or
-     * completes with null.
+     * The future it returns is registered as it is, without being wrapped in another task: the pipeline stays
+     * asynchronous end to end, and the failure the transaction reports is the one the operation produced. The
+     * transaction is committed if the operation succeeds and rolled back if it fails or completes with null.
      *
      * @param T the return type of the operation
      * @param operation starts the operation and returns it
      * @param rollback the rollback action to perform if the transaction fails (can be null)
      * @param description a description of the transaction for logging purposes
-     * @return a CompletableFuture that completes with the result of the operation, with null if the
-     *     transaction was rolled back because the operation reported failure by returning null, or
-     *     exceptionally with the operation's own exception if it failed by throwing
+     * @return a CompletableFuture that completes with the result of the operation, with null if the transaction was
+     *         rolled back because the operation reported failure by returning null, or exceptionally with the
+     *         operation's own exception if it failed by throwing
      */
     fun <T> completeInTransaction(
         operation: Supplier<CompletableFuture<T?>>,
@@ -159,11 +158,11 @@ class TransactionManager {
     /**
      * Awaits one already running operation per element, all within a single transaction.
      *
-     * The transaction succeeds only if every operation does; otherwise the undo actions are executed in
-     * reverse order of registration.
+     * The transaction succeeds only if every operation does; otherwise the undo actions are executed in reverse order
+     * of registration.
      *
-     * Both arguments are factories, applied to one element at a time: the rollback one runs first, so that
-     * it can capture the state it will have to restore before the operation is started.
+     * Both arguments are factories, applied to one element at a time: the rollback one runs first, so that it can
+     * capture the state it will have to restore before the operation is started.
      *
      * @param T the type of the elements to operate on
      * @param R the return type of each operation
@@ -171,9 +170,9 @@ class TransactionManager {
      * @param operation starts the operation for an element and returns it
      * @param rollback builds the rollback action for an element (either it or its result can be null)
      * @param description a description of the transaction for logging purposes
-     * @return a CompletableFuture that completes with the results, in the order of [elements], with null
-     *     if the transaction was rolled back because an operation reported failure by returning null, or
-     *     exceptionally with the failing operation's own exception if one failed by throwing
+     * @return a CompletableFuture that completes with the results, in the order of [elements], with null if the
+     *         transaction was rolled back because an operation reported failure by returning null, or exceptionally
+     *         with the failing operation's own exception if one failed by throwing
      */
     fun <T, R> completeBatchInTransaction(
         elements: Collection<T>,
@@ -206,9 +205,9 @@ class TransactionManager {
      * @param operation starts the operation for an element and returns it
      * @param rollback builds the rollback action for an element (either it or its result can be null)
      * @param description a description of the transaction for logging purposes
-     * @return a CompletableFuture that completes with the results, in the order of [elements], with null
-     *     if the transaction was rolled back because an operation reported failure by returning null, or
-     *     exceptionally with the failing operation's own exception if one failed by throwing
+     * @return a CompletableFuture that completes with the results, in the order of [elements], with null if the
+     *         transaction was rolled back because an operation reported failure by returning null, or exceptionally
+     *         with the failing operation's own exception if one failed by throwing
      */
     fun <T, R> completeBatchInTransaction(
         elements: Array<out T>,
@@ -222,17 +221,16 @@ class TransactionManager {
     /**
      * Executes an operation within a transaction.
      *
-     * The operation is started on this manager's executor, and the transaction is committed if it succeeds,
-     * or rolled back if it fails or returns null. Use [completeInTransaction] for an operation that has to
-     * run somewhere else.
+     * The operation is started on this manager's executor, and the transaction is committed if it succeeds, or rolled
+     * back if it fails or returns null. Use [completeInTransaction] for an operation that has to run somewhere else.
      *
      * @param T the return type of the operation
      * @param operation the operation to execute within the transaction
      * @param rollback the rollback action to perform if the transaction fails (can be null)
      * @param description a description of the transaction for logging purposes
-     * @return a CompletableFuture that completes with the result of the operation, with null if the
-     *     transaction was rolled back because the operation reported failure by returning null, or
-     *     exceptionally with the operation's own exception if it failed by throwing
+     * @return a CompletableFuture that completes with the result of the operation, with null if the transaction was
+     *         rolled back because the operation reported failure by returning null, or exceptionally with the
+     *         operation's own exception if it failed by throwing
      */
     fun <T> executeInTransaction(
         operation: Supplier<T?>,
@@ -248,12 +246,12 @@ class TransactionManager {
     /**
      * Executes one operation per element, all within a single transaction.
      *
-     * Every operation is started on this manager's executor, and the transaction succeeds only if all of
-     * them do; otherwise the undo actions are executed in reverse order of registration. Use
-     * [completeBatchInTransaction] for operations that are already running.
+     * Every operation is started on this manager's executor, and the transaction succeeds only if all of them do;
+     * otherwise the undo actions are executed in reverse order of registration. Use [completeBatchInTransaction] for
+     * operations that are already running.
      *
-     * The rollback argument is a factory rather than an action: it is applied to each element before that
-     * element's operation starts, so it can capture the state it will have to restore.
+     * The rollback argument is a factory rather than an action: it is applied to each element before that element's
+     * operation starts, so it can capture the state it will have to restore.
      *
      * @param T the type of the elements to operate on
      * @param R the return type of each operation
@@ -261,9 +259,9 @@ class TransactionManager {
      * @param operation the operation to execute on each element
      * @param rollback builds the rollback action for an element (either it or its result can be null)
      * @param description a description of the transaction for logging purposes
-     * @return a CompletableFuture that completes with the results, in the order of [elements], with null
-     *     if the transaction was rolled back because an operation reported failure by returning null, or
-     *     exceptionally with the failing operation's own exception if one failed by throwing
+     * @return a CompletableFuture that completes with the results, in the order of [elements], with null if the
+     *         transaction was rolled back because an operation reported failure by returning null, or exceptionally
+     *         with the failing operation's own exception if one failed by throwing
      */
     fun <T, R> executeBatchInTransaction(
         elements: Collection<T>,
@@ -288,9 +286,9 @@ class TransactionManager {
      * @param operation the operation to execute on each element
      * @param rollback builds the rollback action for an element (either it or its result can be null)
      * @param description a description of the transaction for logging purposes
-     * @return a CompletableFuture that completes with the results, in the order of [elements], with null
-     *     if the transaction was rolled back because an operation reported failure by returning null, or
-     *     exceptionally with the failing operation's own exception if one failed by throwing
+     * @return a CompletableFuture that completes with the results, in the order of [elements], with null if the
+     *         transaction was rolled back because an operation reported failure by returning null, or exceptionally
+     *         with the failing operation's own exception if one failed by throwing
      */
     fun <T, R> executeBatchInTransaction(
         elements: Array<out T>,
@@ -304,15 +302,14 @@ class TransactionManager {
     /**
      * Initiates an orderly shutdown of the executor service.
      *
-     * From the moment this method is entered, no new transaction is accepted: every entry point fails fast
-     * instead of starting work nobody would wait for. It then blocks until every transaction that did
-     * start has settled and all tasks have completed execution, or the thread is interrupted.
+     * From the moment this method is entered, no new transaction is accepted: every entry point fails fast instead of
+     * starting work nobody would wait for. It then blocks until every transaction that did start has settled and all
+     * tasks have completed execution, or the thread is interrupted.
      *
-     * A shutdown from one of the threads this manager runs its operations on would wait for its own
-     * caller and is refused. The same wait remains possible from outside, on an operation handed over
-     * already running, where detecting it would cost bookkeeping on every transaction: a price that
-     * outweighs the benefits. Strong caution is advised when checking for deadlocks caused by this
-     * circular wait.
+     * A shutdown from one of the threads this manager runs its operations on would wait for its own caller and is
+     * refused. The same wait remains possible from outside, on an operation handed over already running, where
+     * detecting it would cost bookkeeping on every transaction: a price that outweighs the benefits. Strong caution is
+     * advised when checking for deadlocks caused by this circular wait.
      *
      * @throws IllegalStateException if called from a thread this manager runs its operations on
      * @throws InterruptedException if the current thread is interrupted while waiting

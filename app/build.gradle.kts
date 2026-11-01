@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.WriteProperties
+
 /*
     Password Manager: Manages accounts given by user with encrypted password.
     Copyright (C) 2022-2026  Francesco Marras (2004marras@gmail.com)
@@ -29,10 +31,10 @@ dependencies {
 
 // #region Common configuration and utilities
 
-val appName: String by project
-val appVersion: String by project
-val appVendor: String by project
-val debugMode: String by project
+val appName = providers.gradleProperty("appName").get()
+val appVersion = providers.gradleProperty("appVersion").get()
+val appVendor = providers.gradleProperty("appVendor").get()
+val debugMode = providers.gradleProperty("debugMode").get()
 
 val BUILD_GROUP: String = "build"
 val DISTRIBUTION_GROUP: String = "distribution"
@@ -44,6 +46,16 @@ val defaultJvmArgs: List<String> = listOf(
     "-Dapp.name=$appName",
     "-Dapp.version=$appVersion"
 )
+
+// Generate build-time feature flags as a task output so resource processing remains configuration-cache safe.
+val generateAppBuildProperties = tasks.register<WriteProperties>("generateAppBuildProperties") {
+    destinationFile.set(layout.buildDirectory.file("generated/app-resources/app-build.properties"))
+    property("cli.password.enabled", debugMode.toBoolean().toString())
+}
+
+tasks.processResources {
+    from(generateAppBuildProperties)
+}
 
 val resourceDir: Directory = layout.projectDirectory.dir("src/main/resources")
 resourceDir.asFile.mkdirs()

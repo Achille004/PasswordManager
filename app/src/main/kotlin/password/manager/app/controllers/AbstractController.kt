@@ -63,7 +63,7 @@ abstract class AbstractController : Initializable {
         protected fun checkTextFields(vararg fields: TextInputControl): Boolean {
             val allNonEmpty = fields.all { it.text.isNotBlank() }
             fields.forEach { field ->
-                field.style = if (field.text.isNotBlank()) "-fx-border-color: -fx-color-grey" else "-fx-border-color: -fx-color-red"
+                field.style = "-fx-border-color: -fx-color-${if (field.text.isNotBlank()) "grey" else "red"}"
             }
             return allNonEmpty
         }

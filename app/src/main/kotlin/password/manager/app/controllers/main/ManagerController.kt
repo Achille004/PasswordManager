@@ -427,7 +427,7 @@ class ManagerController : AbstractController() {
             // Register this editor so it follows suggestion changes for all open tabs.
             suggestionListeners.add(suggestionListener)
 
-            // Disable the delete button if this is the add editor
+            // Disable the delete button if this is the "add editor"
             editorDeleteBtn.isVisible = !isAddEditor
         }
 
@@ -517,7 +517,7 @@ class ManagerController : AbstractController() {
                 IOManager.addAccount(data)
                 reset()
             } else {
-                val accNotNull = checkNotNull(account) {
+                checkNotNull(account) {
                     "Existing account editor has no account"
                 }
 

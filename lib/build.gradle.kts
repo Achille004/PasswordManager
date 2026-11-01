@@ -29,7 +29,7 @@ application {
     applicationDefaultJvmArgs = listOf("--enable-native-access=javafx.graphics")
 }
 
-val appName: String by project
+val appName = providers.gradleProperty("appName").get()
 
 tasks.jar {
     archiveBaseName.set(rootProject.name + "Components")

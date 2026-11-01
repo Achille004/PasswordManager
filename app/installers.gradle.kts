@@ -24,10 +24,10 @@ import java.io.File
 
 // #region Common configuration and utilities
 
-val appName: String by project
-val appVersion: String by project
-val appVendor: String by project
-val debugMode: String by project
+val appName = providers.gradleProperty("appName").get()
+val appVersion = providers.gradleProperty("appVersion").get()
+val appVendor = providers.gradleProperty("appVendor").get()
+val debugMode = providers.gradleProperty("debugMode").get()
 
 val BUILD_GROUP = "build"
 val DISTRIBUTION_GROUP = "distribution"

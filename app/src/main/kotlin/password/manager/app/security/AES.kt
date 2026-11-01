@@ -24,7 +24,7 @@ import org.bouncycastle.crypto.digests.SHA256Digest
 import org.bouncycastle.crypto.generators.HKDFBytesGenerator
 import org.bouncycastle.crypto.params.HKDFParameters
 import org.bouncycastle.jce.provider.BouncyCastleProvider
-import java.nio.charset.StandardCharsets
+import org.bouncycastle.util.Strings
 import java.security.GeneralSecurityException
 import java.security.Key
 import java.security.NoSuchAlgorithmException
@@ -34,7 +34,6 @@ import java.security.spec.AlgorithmParameterSpec
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
-
 
 /**
  * Provides AES encryption and decryption methods, powered by Bouncy Castle.
@@ -64,7 +63,8 @@ object AES {
     }
 
     /**
-     * Derives a key from the given source key, salt, and additional information using the HKDF (HMAC-based Key Derivation Function) algorithm.
+     * Derives a key from the given source key, salt, and additional information using the HKDF (HMAC-based Key
+     * Derivation Function) algorithm.
      *
      * @param sourceKey The source key material (input-keying material) as a byte array.
      * @param salt The optional salt value used for key derivation, provided as a byte array.
@@ -74,7 +74,7 @@ object AES {
     @JvmStatic
     fun deriveKey(sourceKey: ByteArray, salt: ByteArray, info: String): ByteArray {
         val digest: Digest = SHA256Digest.newInstance(CryptoServicePurpose.KEYGEN)
-        val params: DerivationParameters = HKDFParameters(sourceKey, salt, info.toByteArray(StandardCharsets.UTF_8))
+        val params: DerivationParameters = HKDFParameters(sourceKey, salt, Strings.toUTF8ByteArray(info))
 
         return ByteArray(AES_BITS / 8).also { out: ByteArray ->
             HKDFBytesGenerator(digest).run {
@@ -148,7 +148,7 @@ object AES {
     @JvmStatic
     @Throws(GeneralSecurityException::class)
     fun encryptStringAES(value: String, key: ByteArray, iv: ByteArray): ByteArray =
-        encryptAES(value.toByteArray(StandardCharsets.UTF_8), key, iv)
+        encryptAES(Strings.toUTF8ByteArray(value), key, iv)
 
     /**
      * Shorthand method to decrypt a string using AES, see [decryptAES].
@@ -156,5 +156,5 @@ object AES {
     @JvmStatic
     @Throws(GeneralSecurityException::class)
     fun decryptStringAES(encryptedValue: ByteArray, key: ByteArray, iv: ByteArray): String =
-        String(decryptAES(encryptedValue, key, iv), StandardCharsets.UTF_8)
+        Strings.fromUTF8ByteArray(decryptAES(encryptedValue, key, iv))
 }

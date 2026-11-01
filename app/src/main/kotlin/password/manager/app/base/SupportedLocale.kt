@@ -46,8 +46,8 @@ enum class SupportedLocale(
     }
 
     /**
-     * The endonym of this locale, i.e. the language's own name capitalized with its own
-     * title-casing rules (e.g. `English`, `Italiano`).
+     * The endonym of this locale, i.e., the language's own name capitalized with its own title-casing rules (e.g.
+     * `English`, `Italiano`).
      *
      * Unlike [Locale.getDisplayName], this does not depend on the JVM default locale.
      */
