@@ -18,7 +18,7 @@
 
 plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
-    application
+    id("application")
 
     // Apply the org.jetbrains.kotlin.jvm Plugin to add support for Kotlin.
     id("org.jetbrains.kotlin.jvm")
@@ -54,7 +54,7 @@ javafx {
 }
 
 testing.suites {
-    val test by getting(JvmTestSuite::class) {
+    val test = getByName<JvmTestSuite>("test") {
         useJUnitJupiter("6.1.3")
     }
 }

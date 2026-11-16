@@ -1,5 +1,3 @@
-import org.gradle.api.tasks.WriteProperties
-
 /*
     Password Manager: Manages accounts given by user with encrypted password.
     Copyright (C) 2022-2026  Francesco Marras (2004marras@gmail.com)
@@ -18,52 +16,31 @@ import org.gradle.api.tasks.WriteProperties
     along with this program.  If not, see https://www.gnu.org/licenses/gpl-3.0.html.
  */
 
+import org.gradle.api.tasks.WriteProperties
+
 plugins {
     id("common-buildscript")
 
-    // Apply the signing
-    id("signing")
+    // Packaging tasks and utilities (precompiled script plugins in buildSrc, order matters)
+    id("app-portables")
+    id("app-installers")
 }
 
 dependencies {
     implementation(project(":lib"))
 }
 
-// #region Common configuration and utilities
-
-val appName = providers.gradleProperty("appName").get()
-val appVersion = providers.gradleProperty("appVersion").get()
-val appVendor = providers.gradleProperty("appVendor").get()
-val debugMode = providers.gradleProperty("debugMode").get()
-
-val BUILD_GROUP: String = "build"
-val DISTRIBUTION_GROUP: String = "distribution"
-
-// https://github.com/controlsfx/controlsfx/wiki/Using-ControlsFX-with-JDK-9-and-above
-val defaultJvmArgs: List<String> = listOf(
-    "--enable-native-access=javafx.graphics",
-    "--add-exports", "javafx.base/com.sun.javafx.event=org.controlsfx.controls",
-    "-Dapp.name=$appName",
-    "-Dapp.version=$appVersion"
-)
+val appConfig = AppBuildConfig(project)
 
 // Generate build-time feature flags as a task output so resource processing remains configuration-cache safe.
 val generateAppBuildProperties = tasks.register<WriteProperties>("generateAppBuildProperties") {
     destinationFile.set(layout.buildDirectory.file("generated/app-resources/app-build.properties"))
-    property("cli.password.enabled", debugMode.toBoolean().toString())
+    property("cli.password.enabled", appConfig.debugMode.toString())
 }
 
 tasks.processResources {
     from(generateAppBuildProperties)
 }
-
-val resourceDir: Directory = layout.projectDirectory.dir("src/main/resources")
-resourceDir.asFile.mkdirs()
-
-val compileDir: Directory = rootProject.layout.projectDirectory.dir("compiled")
-compileDir.asFile.mkdirs()
-
-// #endregion
 
 application {
     // Define the main class for the application.
@@ -71,23 +48,20 @@ application {
     mainClass = "password.manager.app.App"
 
     // JVM arguments
-    applicationDefaultJvmArgs = defaultJvmArgs
+    applicationDefaultJvmArgs = appConfig.defaultJvmArgs
 }
 
 tasks.jar {
     archiveBaseName.set(rootProject.name)
     manifest {
         attributes(
-            "Implementation-Title" to appName,
+            "Implementation-Title" to appConfig.name,
             "Main-Class" to "password.manager.app.App"
         )
     }
 }
 
 ///// Packaging tasks and utilities /////
-
-apply(from = "portables.gradle.kts")
-apply(from = "installers.gradle.kts")
 
 tasks.register("assembleAll") {
     group = DISTRIBUTION_GROUP

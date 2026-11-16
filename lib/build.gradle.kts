@@ -29,11 +29,11 @@ application {
     applicationDefaultJvmArgs = listOf("--enable-native-access=javafx.graphics")
 }
 
-val appName = providers.gradleProperty("appName").get()
+val appConfig = AppBuildConfig(project)
 
 tasks.jar {
     archiveBaseName.set(rootProject.name + "Components")
     manifest {
-        attributes("Implementation-Title" to "Custom components for $appName")
+        attributes("Implementation-Title" to "Custom components for ${appConfig.name}")
     }
 }
