@@ -201,31 +201,39 @@ val signWindowsInstallers = tasks.register<SignWindowsExecutables>("signWindowsI
     files.from(fileTree(installersDir) { include("*.exe", "*.msi") })
 }
 
-// GPG creates detached .asc signatures alongside the collected Linux packages.
-val signLinuxInstallers = tasks.register("signLinuxInstallers") {
-    group = DISTRIBUTION_GROUP
-    description = "Signs the collected Linux packages with GPG."
-
-    if (!gpgSignable) {
-        doLast {
-            val reason = if (!legacyPgpCredentialsExist && !gpgExists) "gpg executable not found in PATH" else "GPG signing properties missing"
-            logger.warn("Linux packages were NOT signed: $reason")
-        }
-    } else {
-        val packageExtensions = PackagingUtils.installerTypes
-            .filter { it == ImageType.DEB || it == ImageType.RPM }
-            .map { it.name.lowercase() }
-
-        val packageSigningTasks = packageExtensions.map { extension ->
+// Register the package signing tasks during plugin configuration. Registering tasks from
+// signLinuxInstallers' configuration action is too late when Gradle is resolving the
+// signInstallers dependency graph.
+val linuxPackageSigningTasks = if (gpgSignable) {
+    PackagingUtils.installerTypes
+        .filter { it == ImageType.DEB || it == ImageType.RPM }
+        .map { type ->
+            val extension = type.name.lowercase()
             val packageFile = installersDir.file("$installerBaseName.$extension").asFile
             tasks.register<Sign>("signLinux${extension.replaceFirstChar { it.uppercase() }}") {
+                group = DISTRIBUTION_GROUP
                 description = "Signs the Linux .$extension package with GPG."
                 dependsOn(collectInstallers)
                 onlyIf("the .$extension package was built") { packageFile.isFile }
                 sign(packageFile)
             }
         }
-        dependsOn(packageSigningTasks)
+} else {
+    emptyList()
+}
+
+// GPG creates detached .asc signatures alongside the collected Linux packages.
+val signLinuxInstallers = tasks.register("signLinuxInstallers") {
+    group = DISTRIBUTION_GROUP
+    description = "Signs the collected Linux packages with GPG."
+
+    if (gpgSignable) {
+        dependsOn(linuxPackageSigningTasks)
+    } else {
+        doLast {
+            val reason = if (!legacyPgpCredentialsExist && !gpgExists) "gpg executable not found in PATH" else "GPG signing properties missing"
+            logger.warn("Linux packages were NOT signed: $reason")
+        }
     }
 }
 
