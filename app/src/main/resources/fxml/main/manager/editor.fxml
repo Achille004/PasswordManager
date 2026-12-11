@@ -43,7 +43,7 @@
    <AnchorPane GridPane.rowIndex="4">
       <Button fx:id="editorDeleteBtn" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" layoutX="435.0" layoutY="33.0" mnemonicParsing="false" onAction="#editorDelete" prefHeight="50.0" prefWidth="50.0" styleClass="editor-button" text="D" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="57.0">
          <graphic>
-            <ImageView fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
+            <ImageView fitHeight="50.0" fitWidth="50.0" preserveRatio="true">
                <Image url="@../../../images/icons/delete.png" />
             </ImageView>
          </graphic>
@@ -62,7 +62,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
          <graphic>
-            <ImageView fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
+            <ImageView fitHeight="50.0" fitWidth="50.0" preserveRatio="true">
                <Image url="@../../../images/icons/save.png" />
             </ImageView>
          </graphic>

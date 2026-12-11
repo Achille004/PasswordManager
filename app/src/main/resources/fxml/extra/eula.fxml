@@ -19,7 +19,7 @@
    <Label layoutX="313.0" layoutY="168.0" styleClass="italic, regular-medium, light-grey-text" text="(UI/UX)" />
    <Button contentDisplay="GRAPHIC_ONLY" layoutX="594.0" layoutY="131.0" mnemonicParsing="false" onAction="#githubFM" prefHeight="35.0" prefWidth="35.0" styleClass="eula-button" text="FMButton">
       <graphic>
-         <ImageView fitHeight="31.0" fitWidth="31.0" pickOnBounds="true" preserveRatio="true">
+         <ImageView fitHeight="31.0" fitWidth="31.0" preserveRatio="true">
             <cursor>
                <Cursor fx:constant="HAND" />
             </cursor>
@@ -35,7 +35,7 @@
    </Button>
    <Button contentDisplay="GRAPHIC_ONLY" layoutX="403.0" layoutY="166.0" mnemonicParsing="false" onAction="#githubSS" prefHeight="35.0" prefWidth="35.0" styleClass="eula-button" text="SSButton">
       <graphic>
-         <ImageView fitHeight="31.0" fitWidth="31.0" pickOnBounds="true" preserveRatio="true">
+         <ImageView fitHeight="31.0" fitWidth="31.0" preserveRatio="true">
             <cursor>
                <Cursor fx:constant="HAND" />
             </cursor>

@@ -19,7 +19,7 @@
             </padding></Label>
             <Button contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" layoutX="795.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#settingsNavBarAction" prefHeight="35.0" prefWidth="35.0" text="S" HBox.hgrow="NEVER">
                 <graphic>
-                    <ImageView fx:id="settingsButtonImageView" fitHeight="33.0" fitWidth="33.0" pickOnBounds="true" preserveRatio="true">
+                    <ImageView fx:id="settingsButtonImageView" fitHeight="33.0" fitWidth="33.0" preserveRatio="true">
                         <Image url="@../images/icons/navbar/settings.png" />
                     </ImageView>
                 </graphic>
@@ -32,7 +32,7 @@
             </Button>
             <Button contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" layoutX="830.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onMouseClicked="#showEula" prefHeight="35.0" prefWidth="35.0" text="E" HBox.hgrow="NEVER">
                 <graphic>
-                   <ImageView fitHeight="33.0" fitWidth="33.0" pickOnBounds="true" preserveRatio="true">
+                   <ImageView fitHeight="33.0" fitWidth="33.0" preserveRatio="true">
                       <Image url="@../images/icons/navbar/info.png" />
                    </ImageView>
                 </graphic>
@@ -45,7 +45,7 @@
             </Button>
             <Button contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" layoutX="865.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#folderNavBarAction" prefHeight="35.0" prefWidth="35.0" text="F" HBox.hgrow="NEVER">
                 <graphic>
-                  <ImageView fitHeight="33.0" fitWidth="33.0" pickOnBounds="true" preserveRatio="true">
+                  <ImageView fitHeight="33.0" fitWidth="33.0" preserveRatio="true">
                     <Image url="@../images/icons/navbar/folder.png" />
                   </ImageView>
                 </graphic>

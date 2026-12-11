@@ -38,7 +38,7 @@ open class ReadablePasswordFieldSkin @JvmOverloads constructor(
     init {
         actionIcon.isPreserveRatio = true
         actionIcon.isManaged = false
-        actionIcon.isFocusTraversable = false
+        actionIcon.isFocusTraversable = true
         actionIcon.isPickOnBounds = true
 
         actionIcon.cursor = Cursor.HAND
