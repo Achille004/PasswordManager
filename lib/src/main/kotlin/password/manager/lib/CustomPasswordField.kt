@@ -19,6 +19,8 @@ package password.manager.lib
 
 import javafx.beans.property.BooleanProperty
 import javafx.scene.control.PasswordField
+import javafx.scene.input.Clipboard
+import javafx.scene.input.ClipboardContent
 
 abstract class CustomPasswordField : PasswordField() {
     abstract val readableProperty: BooleanProperty
@@ -34,5 +36,26 @@ abstract class CustomPasswordField : PasswordField() {
 
     fun toggleReadable() {
         isReadable = !isReadable
+    }
+
+    // Simulate TextInputControl's copy()
+    override fun copy() {
+        if (!isReadable) return
+
+        val selected = selectedText
+        if (selected.isNotEmpty()) {
+            Clipboard.getSystemClipboard().setContent(
+                ClipboardContent().apply { putString(selected) }
+            )
+        }
+    }
+
+    // Simulate TextInputControl's cut()
+    override fun cut() {
+        if (!isReadable) return
+
+        copy()
+        val range = selection
+        deleteText(range.start, range.end)
     }
 }

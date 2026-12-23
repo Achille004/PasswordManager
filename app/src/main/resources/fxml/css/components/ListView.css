@@ -46,7 +46,14 @@ ListView .list-cell {
   transition: -fx-background-color 0.5s ease;
 }
 
-ListView .list-cell:hover {
+ListView .list-cell:hover,
+ListView:focused .list-cell:focused {
   /* Just a little notch on the left */
   -fx-background-color: linear-gradient(to right, -fx-color-green 0%, -fx-color-green 2%,-fx-color-background 2.01%);
+}
+
+ListView:focused .list-cell:focused {
+  -fx-border-color: -fx-color-green;
+  -fx-border-width: 1px;
+  -fx-border-insets: 1px;
 }

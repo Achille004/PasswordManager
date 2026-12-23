@@ -17,6 +17,7 @@
  */
 package password.manager.lib
 
+import javafx.beans.property.BooleanProperty
 import javafx.scene.paint.Color
 import me.gosimple.nbvcxz.Nbvcxz
 import me.gosimple.nbvcxz.resources.ConfigurationBuilder
@@ -125,5 +126,7 @@ object Utils {
      * @return True if the values are considered equal, false otherwise.
      */
     @JvmStatic
-    fun doubleEquals(a: Double, b: Double) = abs(a - b) < DOUBLE_EPSILON
+    fun doubleEquals(a: Double, b: Double): Boolean = abs(a - b) < DOUBLE_EPSILON
+
+    fun BooleanProperty.toggle(): Unit = set(!get())
 }

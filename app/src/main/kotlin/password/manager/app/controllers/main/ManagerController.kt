@@ -32,6 +32,7 @@ import javafx.fxml.FXML
 import javafx.scene.control.*
 import javafx.scene.input.KeyCode
 import javafx.scene.input.KeyEvent
+import javafx.scene.input.MouseButton
 import javafx.util.Callback
 import javafx.util.Duration
 import org.controlsfx.control.textfield.AutoCompletionBinding
@@ -249,22 +250,37 @@ class ManagerController : AbstractController() {
                         sortingOrderProperty, account.softwareProperty, account.usernameProperty
                     )
                     textProperty().bind(textBinding)
+                    setOnMouseClicked { event ->
+                        if (event.button == MouseButton.PRIMARY && !isEmpty) {
+                            openSelectedAccount(tabManager)
+                        }
+                    }
                 }
             }
         }
 
         accountListView.items = filteredAccountList
         accountListView.cellFactory = accountCellFactory
-        accountListView.getSelectionModel().selectedItemProperty().addListener { _, _, newItem: Account? ->
-            // Return if the target account is null or any edit operation is being run
-            newItem ?: return@addListener
-            if (editOperationsCounter.get() > 0) return@addListener
-
-            tabManager.openTab(newItem)
-            // Defer the task to avoid conflicts on the underlying list of selected accounts
-            Platform.runLater(accountListView.getSelectionModel()::clearSelection)
+        accountListView.isFocusTraversable = true
+        accountListView.accessibleText = "Accounts"
+        accountListView.focusedProperty().addListener { _, _, isFocused ->
+            if (isFocused && accountListView.focusModel.focusedIndex < 0 && accountListView.items.isNotEmpty()) {
+                accountListView.focusModel.focus(0)
+            }
+        }
+        accountListView.setOnKeyPressed { event ->
+            if (event.code == KeyCode.ENTER) {
+                openSelectedAccount(tabManager)
+                event.consume()
+            }
         }
         // #endregion
+    }
+
+    private fun openSelectedAccount(tabManager: TabManager<Account, EditorController>) {
+        val selectedAccount = accountListView.selectionModel.selectedItem ?: return
+        if (editOperationsCounter.get() > 0) return
+        tabManager.openTab(selectedAccount)
     }
 
     private fun setupKeyboardShortcuts(tabManager: TabManager<Account, EditorController>) {

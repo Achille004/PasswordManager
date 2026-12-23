@@ -19,11 +19,11 @@ package password.manager.app.controllers
 
 import javafx.fxml.FXML
 import javafx.fxml.Initializable
+import javafx.event.Event
 import javafx.scene.Node
 import javafx.scene.Scene
 import javafx.scene.control.TextInputControl
 import javafx.scene.image.Image
-import javafx.scene.input.MouseEvent
 import javafx.stage.Stage
 import password.manager.app.App
 import password.manager.app.Utils
@@ -37,7 +37,7 @@ abstract class AbstractController : Initializable {
     abstract fun reset()
 
     @FXML
-    protected fun showEula(event: MouseEvent?) {
+    protected fun showEula(event: Event?) {
         eulaStage.show()
         eulaStage.toFront()
     }

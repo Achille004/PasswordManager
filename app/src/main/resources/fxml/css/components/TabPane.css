@@ -45,6 +45,12 @@ TabPane .tab:selected .tab-label {
   -fx-text-fill: -fx-color-background;
 }
 
+TabPane:focused > .tab-header-area > .headers-region > .tab:selected {
+  -fx-border-color: -fx-color-text;
+  -fx-border-width: 2px;
+  -fx-border-radius: 4px;
+}
+
 TabPane .tab .tab-close-button {
   -fx-background-color: -fx-color-text;
 }
@@ -76,38 +82,23 @@ TabPane .tab-header-area .arrow {
   -fx-background-color: -fx-color-text;
 }
 
-/* Access the tabs menu itself */
+/* #region Tab overflow menu */
+
 TabPane .tab-header-area .tab-down-button .context-menu {
-  -fx-background-color: -fx-color-background;
-  -fx-border-color: -fx-color-element-bg;
-  -fx-border-width: 2px;
-  -fx-border-radius: 4deg;
-  -fx-padding: 0.5em;
   -fx-max-height: 350px;
 }
 
-/* Access menu item */
-TabPane .tab-header-area .tab-down-button .context-menu .radio-menu-item {
-  -fx-background-color: -fx-color-background;
-  -fx-background-radius: 4deg;
-  -fx-padding: 0.5em;
-  -fx-font-size: 14px;
-}
-
-/* Highlight selected menu item */
 TabPane .tab-header-area .tab-down-button .context-menu .radio-menu-item:hover,
 TabPane .tab-header-area .tab-down-button .context-menu .radio-menu-item:checked {
   -fx-background-color: -fx-color-element-bg;
 }
 
-/* Access menu item's text */
+/* Menu item's text */
 TabPane .tab-header-area .tab-down-button .context-menu .radio-menu-item .label {
-  -fx-text-fill: -fx-color-text;
-  -fx-font-size: 14px;
   -fx-padding: 0.25em;
 }
 
-/* Hide the radio button shapes completely */
+/* Hide the radio indicators; the item highlight shows the selected tab. */
 TabPane .tab-header-area .tab-down-button .context-menu .radio-menu-item .left-container .radio {
   -fx-background-color: transparent;
   -fx-border-color: transparent;
@@ -129,3 +120,5 @@ TabPane .tab-header-background {
   -fx-border-color: -fx-color-element-bg;
   -fx-border-width: 0 0 2px 0;
 }
+
+/* #endregion */

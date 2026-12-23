@@ -22,6 +22,7 @@ import javafx.fxml.FXML
 import javafx.scene.Scene
 import javafx.scene.control.Button
 import javafx.scene.control.CheckBox
+import javafx.scene.control.Hyperlink
 import javafx.scene.control.Label
 import password.manager.app.singletons.IOManager
 import password.manager.app.singletons.Logger
@@ -41,7 +42,7 @@ class FirstRunController(private val switchToMain: BooleanProperty) : AbstractCo
     private lateinit var firstRunDescBtm: Label
 
     @FXML
-    private lateinit var firstRunTermsCred: Label
+    private lateinit var firstRunTermsCred: Hyperlink
 
     @FXML
     private lateinit var firstRunDisclaimer: Label

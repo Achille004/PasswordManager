@@ -58,7 +58,7 @@ object PackagingUtils {
     /** Looks up an executable in PATH, without spawning any process. */
     fun findOnPath(executable: String): File? {
         // On Windows, the executable may have a .exe, .cmd or .bat extension.
-        val names = 
+        val names =
             if (isWindows) listOf(executable, "$executable.exe", "$executable.cmd", "$executable.bat")
             else listOf(executable)
 

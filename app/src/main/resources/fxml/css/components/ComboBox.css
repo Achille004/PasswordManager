@@ -5,6 +5,12 @@ ComboBox {
   -fx-border-radius: 3deg;
 }
 
+ComboBox:focused {
+  -fx-border-color: -fx-color-green;
+  -fx-focus-color: -fx-color-green;
+  -fx-faint-focus-color: derive(-fx-color-green, 80%);
+}
+
 ComboBox>.list-cell {
   -fx-text-fill: -fx-color-text;
 }

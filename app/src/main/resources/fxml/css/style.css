@@ -26,10 +26,28 @@ ReadablePasswordFieldWithStr .progress-bar>.track {
 Button {
   -fx-background-color: transparent;
   -fx-background-radius: 8deg;
+  -fx-border-color: transparent;
+  -fx-border-width: 2px;
 }
 
 Button:focused {
   -fx-focus-color: transparent;
+  -fx-border-color: -fx-color-green;
+}
+
+.title-bar Button:focused {
+  -fx-border-color: -fx-color-text;
+}
+
+.hyperlink {
+  -fx-padding: 0;
+  -fx-border-color: transparent;
+  -fx-border-width: 2px;
+  -fx-border-radius: 3px;
+}
+
+.hyperlink:focused {
+  -fx-border-color: -fx-color-green;
 }
 
 CheckBox .box {
@@ -37,6 +55,11 @@ CheckBox .box {
   -fx-border-color: -fx-color-grey;
   -fx-border-radius: 4deg;
 }
+
+CheckBox:focused .box {
+  -fx-border-color: -fx-color-green;
+}
+
 CheckBox .box .mark {
   /* color of unselected mark */
   -fx-background-color: -fx-color-element-bg;
@@ -71,6 +94,10 @@ Separator .line {
   -fx-border-radius: 8deg;
 }
 
+.green-button:focused {
+  -fx-border-color: -fx-color-text;
+}
+
 .editor-button {
   -fx-background-color: -fx-color-grey;
   -fx-background-radius: 8deg;
@@ -78,4 +105,53 @@ Separator .line {
 
 .firstrun-link:hover {
   -fx-underline: true;
+}
+
+/* KEYBOARD FOCUS INDICATORS */
+.readable-password-toggle {
+  -fx-border-radius: 3px;
+  -fx-padding: 0;
+}
+
+/* CONTEXT MENUS */
+
+.context-menu {
+  -fx-background-color: -fx-color-background;
+  -fx-border-color: -fx-color-element-bg;
+  -fx-border-width: 2px;
+  -fx-border-radius: 4deg;
+  -fx-padding: 0.5em;
+}
+
+.context-menu .menu-item {
+  -fx-background-color: -fx-color-background;
+  -fx-background-radius: 4deg;
+  -fx-padding: 0.5em;
+  -fx-font-size: 14px;
+}
+
+.context-menu .menu-item:hover,
+.context-menu .menu-item:focused {
+  -fx-background-color: -fx-color-element-bg;
+}
+
+.context-menu .menu-item .label {
+  -fx-text-fill: -fx-color-text;
+  -fx-font-size: 14px;
+}
+
+.context-menu > .scroll-arrow {
+  -fx-background-color: -fx-color-background;
+  -fx-text-fill: -fx-color-text;
+}
+
+.context-menu > .scroll-arrow:hover {
+  -fx-background: -fx-color-element-bg;
+  -fx-background-color: -fx-color-element-bg;
+  -fx-text-fill: -fx-color-text;
+}
+
+.context-menu > .scroll-arrow > .menu-up-arrow,
+.context-menu > .scroll-arrow > .menu-down-arrow {
+  -fx-background-color: -fx-color-text;
 }

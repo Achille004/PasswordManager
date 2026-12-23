@@ -16,7 +16,7 @@
       <Button fx:id="loginSubmitBtn" alignment="CENTER" contentDisplay="CENTER" layoutX="58.0" layoutY="30.0" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="40.0" minWidth="100.0" mnemonicParsing="false" nodeOrientation="RIGHT_TO_LEFT" onAction="#doLogin" styleClass="green-button, bold" text="Let's go!" textAlignment="CENTER" AnchorPane.rightAnchor="0.0" />
    </AnchorPane>
    <AnchorPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" GridPane.columnSpan="2" GridPane.rowIndex="1">
-      <ReadablePasswordField fx:id="loginPassword" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="30.0" minWidth="560.0" />
+      <ReadablePasswordField fx:id="loginPassword" accessibleText="Master password" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="30.0" minWidth="560.0" />
    </AnchorPane>
    <stylesheets>
       <URL value="@css/root.css" />

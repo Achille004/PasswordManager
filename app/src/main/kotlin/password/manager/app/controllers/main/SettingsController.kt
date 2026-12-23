@@ -25,6 +25,8 @@ import javafx.scene.control.ComboBox
 import javafx.scene.control.Label
 import javafx.scene.control.ListCell
 import javafx.scene.image.ImageView
+import javafx.scene.input.KeyCode
+import javafx.scene.input.KeyEvent
 import javafx.util.StringConverter
 import org.jetbrains.annotations.Contract
 import password.manager.app.Utils
@@ -85,6 +87,8 @@ class SettingsController : AbstractController() {
         val userPreferences = IOManager.userPreferences
         setupLanguageCB(userPreferences)
         setupSortingOrderCB(userPreferences)
+        openComboBoxOnEnter(settingsLangCB)
+        openComboBoxOnEnter(settingsOrderCB)
 
         // Master password
         settingsMasterPassword.onAction = {
@@ -147,6 +151,14 @@ class SettingsController : AbstractController() {
         sortingOrderProperty.bind(settingsOrderCB.valueProperty())
     }
 
+    private fun <T> openComboBoxOnEnter(comboBox: ComboBox<T>): Unit =
+        comboBox.addEventFilter(KeyEvent.KEY_PRESSED) { event ->
+            if (event.code == KeyCode.ENTER && !comboBox.isShowing) {
+                comboBox.show()
+                event.consume()
+            }
+        }
+
     private class FlagListCell : ListCell<SupportedLocale?>() {
         private val imageView = ImageView().apply {
             fitHeight = FLAG_SIZE
@@ -192,8 +204,8 @@ class SettingsController : AbstractController() {
 
         @Contract(value = "_ -> new", pure = true)
         private fun <T> stringConverterMapper(converter: Function2<SupportedLocale, T, String>):
-                Function<SupportedLocale, StringConverter<T>> = {
-            locale: SupportedLocale -> object : StringConverter<T>() {
+                Function<SupportedLocale, StringConverter<T>> = { locale: SupportedLocale ->
+            object : StringConverter<T>() {
                 override fun fromString(string: String) = throw UnsupportedOperationException()
                 override fun toString(obj: T) = converter(locale, obj)
             }

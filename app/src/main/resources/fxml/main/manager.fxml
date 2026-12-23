@@ -20,8 +20,8 @@
       <VBox styleClass="navbar" BorderPane.alignment="CENTER">
          <children>
             <AnchorPane minHeight="50.0" minWidth="256.0">
-              <TextField fx:id="searchField" layoutX="14.0" layoutY="10.0" prefHeight="28.0" prefWidth="230.0" />
-              <Button fx:id="matchCaseButton" alignment="CENTER" contentDisplay="GRAPHIC_ONLY" layoutX="190.0" layoutY="12.0" mnemonicParsing="false" onAction="#matchCaseAction" prefHeight="25.0" prefWidth="25.0" textAlignment="CENTER">
+              <TextField fx:id="searchField" accessibleText="Search accounts" layoutX="14.0" layoutY="10.0" prefHeight="28.0" prefWidth="230.0" />
+              <Button fx:id="matchCaseButton" accessibleText="Match case" alignment="CENTER" contentDisplay="GRAPHIC_ONLY" layoutX="188.0" layoutY="10.0" mnemonicParsing="false" onAction="#matchCaseAction" prefHeight="25.0" prefWidth="25.0" textAlignment="CENTER">
                  <graphic>
                     <ImageView fitHeight="23.0" fitWidth="23.0" preserveRatio="true">
                        <Image url="@../../images/icons/match_case.png" />
@@ -34,7 +34,7 @@
                     <Insets bottom="1.0" left="1.0" right="1.0" top="1.0" />
                  </padding>
               </Button>
-              <Button fx:id="matchWholeWordButton" alignment="CENTER" contentDisplay="GRAPHIC_ONLY" layoutX="216.0" layoutY="12.0" mnemonicParsing="false" onAction="#matchWholeWordAction" prefHeight="25.0" prefWidth="25.0" textAlignment="CENTER">
+              <Button fx:id="matchWholeWordButton" accessibleText="Match whole word" alignment="CENTER" contentDisplay="GRAPHIC_ONLY" layoutX="214.0" layoutY="10.0" mnemonicParsing="false" onAction="#matchWholeWordAction" prefHeight="25.0" prefWidth="25.0" textAlignment="CENTER">
                  <graphic>
                     <ImageView fitHeight="23.0" fitWidth="23.0" preserveRatio="true">
                        <Image url="@../../images/icons/match_whole_word.png" />
