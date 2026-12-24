@@ -5,6 +5,9 @@
 build
 compiled
 
+# Ignore isolated profiles created for manual development runs
+/test-runs/
+
 # Ignore Kotlin plugin data
 .kotlin
 

@@ -16,7 +16,7 @@
     along with this program.  If not, see https://www.gnu.org/licenses/gpl-3.0.html.
  */
 
-import org.gradle.api.tasks.WriteProperties
+import org.gradle.api.tasks.JavaExec
 
 plugins {
     id("common-buildscript")
@@ -31,21 +31,38 @@ dependencies {
 }
 
 val appConfig = AppBuildConfig(project)
+val appModuleName = "password.manager.app"
+val appMainClassName = "password.manager.app.App"
 
-// Generate build-time feature flags as a task output so resource processing remains configuration-cache safe.
-val generateAppBuildProperties = tasks.register<WriteProperties>("generateAppBuildProperties") {
-    destinationFile.set(layout.buildDirectory.file("generated/app-resources/app-build.properties"))
-    property("cli.password.enabled", appConfig.debugMode.toString())
+// Enable the CLI on the regular run task only in debug builds. Packaged JARs never receive these JVM properties.
+tasks.named<JavaExec>("run") {
+    if (appConfig.debugMode) {
+        systemProperty("app.development.testMode.enabled", "true")
+        systemProperty("app.development.projectRoot", rootProject.layout.projectDirectory.asFile.absolutePath)
+    }
 }
 
-tasks.processResources {
-    from(generateAppBuildProperties)
+// A dedicated development task avoids having to toggle debugMode for every manual run.
+tasks.register<JavaExec>("debugRun") {
+    group = "application"
+    description = "Runs the application with development options enabled."
+
+    dependsOn(tasks.named("classes"))
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainModule.set(appModuleName)
+    mainClass.set(appMainClassName)
+    modularity.inferModulePath.set(true)
+    workingDir = rootProject.projectDir
+    jvmArgs(appConfig.defaultJvmArgs)
+
+    systemProperty("app.development.testMode.enabled", "true")
+    systemProperty("app.development.projectRoot", rootProject.layout.projectDirectory.asFile.absolutePath)
 }
 
 application {
     // Define the main class for the application.
-    mainModule = "password.manager.app"
-    mainClass = "password.manager.app.App"
+    mainModule = appModuleName
+    mainClass = appMainClassName
 
     // JVM arguments
     applicationDefaultJvmArgs = appConfig.defaultJvmArgs
@@ -53,6 +70,8 @@ application {
 
 tasks.jar {
     archiveBaseName.set(rootProject.name)
+    // Development fixtures are never shipped in the application JAR, including debug JARs.
+    exclude("development/**", "test-data/**", "app-build.properties")
     manifest {
         attributes(
             "Implementation-Title" to appConfig.name,

@@ -38,10 +38,20 @@ import password.manager.app.singletons.Logger
 import password.manager.app.singletons.ObservableResourceFactory
 import password.manager.app.singletons.SingletonRegistry
 import java.io.IOException
-import java.util.Properties
+import kotlin.system.exitProcess
 
 class App : Application() {
     private var instanceLock: SingleInstanceLock? = null
+    private var developmentRun: DevelopmentRun? = null
+
+    override fun init() {
+        developmentRun = try {
+            DevelopmentRun.prepare(parameters.raw)
+        } catch (exception: Exception) {
+            System.err.println("Cannot prepare the requested run: ${exception.message}")
+            exitProcess(2)
+        }
+    }
 
     override fun start(primaryStage: Stage) {
         SingletonRegistry.global.installShutdownHook()
@@ -51,7 +61,6 @@ class App : Application() {
 
         appHostServices = hostServices
         appScenePane = AnchorPane()
-        appParameters = parameters
 
         appScenePane.setMinSize(MIN_WIDTH.toDouble(), MIN_HEIGHT.toDouble())
         appScenePane.stylesheets.addAll(ROOT_STYLESHEET, AUTOCOMPLETION_STYLESHEET)
@@ -75,7 +84,15 @@ class App : Application() {
         val locale = IOManager.userPreferences.localeProperty()
         ObservableResourceFactory.bindLocaleProperty(locale)
 
-        if (CLI_PASSWORD_ARGUMENT_ENABLED) readParameters()
+        if (developmentRun?.mode == DevelopmentRun.Mode.AUTO) {
+            val password = checkNotNull(developmentRun?.password)
+            check(!IOManager.isFirstRun && IOManager.authenticate(password)) {
+                "Could not authenticate with the development fixture"
+            }
+            Logger.addInfo("Authenticated with the development fixture")
+            switchToMain.set(true)
+            return
+        }
 
         val pane = Utils.loadFxml(
             if (IOManager.isFirstRun) FirstRunController(switchToMain)
@@ -113,22 +130,6 @@ class App : Application() {
         AnchorPane.setBottomAnchor(child, 0.0)
         AnchorPane.setLeftAnchor(child, 0.0)
         AnchorPane.setRightAnchor(child, 0.0)
-    }
-
-    private fun readParameters() {
-        val params = appParameters.raw
-        Logger.addDebug("Found %d parameters", params.size)
-
-        if (!IOManager.isFirstRun && params.size > 1 && ("-p" == params[0] || "--password" == params[0])) {
-            Logger.addInfo("Trying to authenticate via arguments")
-            if (IOManager.authenticate(params[1])) {
-                Logger.addInfo("Correct password, skipping login")
-                switchToMain.set(true)
-                return  // Exit early
-            }
-
-            Logger.addInfo("Incorrect password, redirecting to login")
-        }
     }
 
     override fun stop() =
@@ -196,24 +197,12 @@ class App : Application() {
         private const val MIN_WIDTH = 900
         private const val MIN_HEIGHT = 600
 
-        private val CLI_PASSWORD_ARGUMENT_ENABLED: Boolean by lazy {
-            App::class.java.getResourceAsStream("/app-build.properties")?.use { input ->
-                Properties().apply { load(input) }
-                    .getProperty("cli.password.enabled")
-                    ?.toBoolean()
-            } ?: false
-        }
-
         @JvmStatic
         lateinit var appHostServices: HostServices
             private set
 
         @JvmStatic
         lateinit var appScenePane: Pane
-            private set
-
-        @JvmStatic
-        lateinit var appParameters: Parameters
             private set
 
         @JvmStatic

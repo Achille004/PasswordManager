@@ -100,8 +100,39 @@ Relevant references include [NIST FIPS 197 (AES)](https://csrc.nist.gov/pubs/fip
 #### Current limitations
 
 - The master-password strength bar is advisory; the application currently enforces only a non-empty password. Choose a strong, unique passphrase.
-- The application currently accepts the master password as a `-p` / `--password` startup argument. Command-line arguments can be exposed through shell history or process-inspection tools, so this option should not be used with production vaults. A production build should compile this path out.
 - The Argon2id parameters are not stored in the vault. Changing them requires a versioned format and migration so existing vaults remain readable.
+
+### Debugging
+
+The Gradle property `debugMode` enables development options and defaults to `false`. To start the regular `run` task in development mode, set the property to `true` in `gradle.properties` or pass it on the command line:
+
+```powershell
+.\gradlew.bat :app:run -PdebugMode=true
+```
+
+For convenience, the `debugRun` task starts the application with the same development options without requiring `-PdebugMode=true`:
+
+```powershell
+.\gradlew.bat :app:debugRun
+```
+
+With no application arguments, either command starts the normal application profile. The development features and their arguments are documented below.
+
+#### Manual test profiles
+
+The `--test-mode` argument selects an isolated profile. Its value can be `empty`, `manual`, or `auto`; append `:<fixture>` to `manual` or `auto` to choose a JSON fixture by filename, with or without the `.json` extension. This argument is accepted by `debugRun` or by `run` with `-PdebugMode=true`.
+
+```powershell
+.\gradlew.bat :app:debugRun --args="--test-mode empty"
+```
+
+`empty` opens the first-run flow with a new profile. `manual` copies a fixture and shows the login screen, while `auto` opens it authenticated using the filename as password. For example, to use `NewManualTestPassword.json` and skip login:
+
+```powershell
+.\gradlew.bat :app:debugRun --args="--test-mode auto:NewManualTestPassword"
+```
+
+Without a fixture selector, `manual` and `auto` use `ManualTestPassword.json`; its master password is `ManualTestPassword`. Each profile is created under `test-runs` in the project root, named with its start time and mode, and kept separate from the normal application data. Fixture accounts contain demonstration values only, and development fixtures are excluded from application JARs. Unknown modes and malformed arguments exit with an error.
 
 ### AI
 
