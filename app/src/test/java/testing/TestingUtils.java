@@ -57,6 +57,7 @@ public class TestingUtils {
 
     public static String readBlnsLine(BufferedReader reader) throws IOException {
         String line;
+        //noinspection StatementWithEmptyBody
         while ((line = reader.readLine()) != null && (line.startsWith("#") || line.trim().isEmpty())) ;
         return line;
     }

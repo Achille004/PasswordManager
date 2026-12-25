@@ -27,7 +27,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 
 import org.bouncycastle.util.Strings;
@@ -35,6 +34,7 @@ import org.junit.jupiter.api.Test;
 
 import password.manager.app.security.Account;
 import password.manager.app.security.Account.AccountData;
+import tools.jackson.databind.ObjectMapper;
 
 public class TestAccount {
 
@@ -109,6 +109,21 @@ public class TestAccount {
 
         AccountData data = new AccountData("software", "user", "password");
         assertThrows(NullPointerException.class, () -> Account.of(data, null));
+    }
+
+    @Test
+    void testModernJsonMissingRequiredFieldThrows() {
+        String json = "{"
+                + "\"kdfSalt\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\","
+                + "\"software\":\"AQ==\","
+                + "\"softIv\":\"AQ==\","
+                + "\"username\":\"AQ==\","
+                + "\"userIv\":\"AQ==\","
+                + "\"password\":\"AQ==\""
+                + "}";
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new ObjectMapper().readValue(json, Account.class));
     }
 
     @Test

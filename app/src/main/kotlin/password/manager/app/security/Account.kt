@@ -386,6 +386,7 @@ class Account {
      * This implements the Memento pattern for transactional support.
      * This holds encrypted data for the account and can therefore be safely passed around.
      */
+    @Suppress("ArrayInDataClass")
     @JvmRecord
     data class AccountMemento(
         val kdfSalt: ByteArray,
@@ -452,24 +453,40 @@ class Account {
             // If encryptedPassword is present, it's the legacy format; otherwise, it's the modern format
             if (node.has("encryptedPassword")) {
                 // Legacy format: software/username are plain strings, only password is encrypted
-                val software = node.get("software").asString()
-                val username = node.get("username").asString()
-                val encryptedPassword = node.get("encryptedPassword").binaryValue()
+                val software = node.requiredText("software")
+                val username = node.requiredText("username")
+                val encryptedPassword = node.requiredBinary("encryptedPassword")
                 val kdfSalt = node.readKdfSalt()
-                val iv = node.get("iv").binaryValue()
+                val iv = node.requiredBinary("iv")
                 return Account(software, username, encryptedPassword, kdfSalt, iv)
             } else {
                 // Modern format: all fields are encrypted byte arrays
                 val kdfSalt = node.readKdfSalt() ?: throw IllegalArgumentException("Account data is missing its KDF salt")
-                val software = node.get("software").binaryValue()
-                val softIv = node.get("softIv").binaryValue()
-                val username = node.get("username").binaryValue()
-                val userIv = node.get("userIv").binaryValue()
-                val password = node.get("password").binaryValue()
-                val passIv = node.get("passIv").binaryValue()
+                val software = node.requiredBinary("software")
+                val softIv = node.requiredBinary("softIv")
+                val username = node.requiredBinary("username")
+                val userIv = node.requiredBinary("userIv")
+                val password = node.requiredBinary("password")
+                val passIv = node.requiredBinary("passIv")
                 return Account(kdfSalt, software, softIv, username, userIv, password, passIv)
             }
         }
+
+        /**
+         * Returns the value of the specified field as a string, or throws an exception if it's missing.
+         */
+        private fun ObjectNode.requiredText(fieldName: String): String =
+            get(fieldName)
+                ?.asString()
+                ?: throw IllegalArgumentException("Account data is missing its $fieldName")
+
+        /**
+         * Returns the value of the specified field as a binary array, or throws an exception if it's missing.
+         */
+        private fun ObjectNode.requiredBinary(fieldName: String): ByteArray =
+            get(fieldName)
+                ?.binaryValue()
+                ?: throw IllegalArgumentException("Account data is missing its $fieldName")
 
         /**
          * Reads the KDF salt, accepting both the current `kdfSalt` property and the `salt` name used before it was

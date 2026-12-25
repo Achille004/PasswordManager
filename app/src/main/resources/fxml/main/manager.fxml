@@ -17,44 +17,48 @@
 
 <BorderPane minHeight="565.0" minWidth="900.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1">
    <left>
-      <VBox styleClass="navbar" BorderPane.alignment="CENTER">
-         <children>
-            <AnchorPane minHeight="50.0" minWidth="256.0">
-              <TextField fx:id="searchField" accessibleText="Search accounts" layoutX="14.0" layoutY="10.0" prefHeight="28.0" prefWidth="230.0" />
-              <Button fx:id="matchCaseButton" accessibleText="Match case" alignment="CENTER" contentDisplay="GRAPHIC_ONLY" layoutX="188.0" layoutY="10.0" mnemonicParsing="false" onAction="#matchCaseAction" prefHeight="25.0" prefWidth="25.0" textAlignment="CENTER">
-                 <graphic>
-                    <ImageView fitHeight="23.0" fitWidth="23.0" preserveRatio="true">
-                       <Image url="@../../images/icons/match_case.png" />
-                       <viewport>
-                          <Rectangle2D />
-                       </viewport>
-                    </ImageView>
-                 </graphic>
-                 <padding>
-                    <Insets bottom="1.0" left="1.0" right="1.0" top="1.0" />
-                 </padding>
-              </Button>
-              <Button fx:id="matchWholeWordButton" accessibleText="Match whole word" alignment="CENTER" contentDisplay="GRAPHIC_ONLY" layoutX="214.0" layoutY="10.0" mnemonicParsing="false" onAction="#matchWholeWordAction" prefHeight="25.0" prefWidth="25.0" textAlignment="CENTER">
-                 <graphic>
-                    <ImageView fitHeight="23.0" fitWidth="23.0" preserveRatio="true">
-                       <Image url="@../../images/icons/match_whole_word.png" />
-                       <viewport>
-                          <Rectangle2D />
-                       </viewport>
-                    </ImageView>
-                 </graphic>
-                 <padding>
-                    <Insets bottom="1.0" left="1.0" right="1.0" top="1.0" />
-                 </padding>
-              </Button>
-               <padding>
-                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-               </padding>
-            </AnchorPane>
-           <Separator prefHeight="1.0" prefWidth="250.0" />
-           <ListView fx:id="accountListView" fixedCellSize="72.0" prefHeight="513.0" prefWidth="250.0" VBox.vgrow="ALWAYS" />
-         </children>
-      </VBox>
+       <VBox styleClass="navbar" BorderPane.alignment="CENTER">
+           <AnchorPane minHeight="50.0" minWidth="256.0">
+               <TextField fx:id="searchField" accessibleText="Search accounts" layoutX="14.0" layoutY="10.0"
+                          prefHeight="28.0" prefWidth="230.0"/>
+               <Button fx:id="matchCaseButton" accessibleText="Match case" alignment="CENTER"
+                       contentDisplay="GRAPHIC_ONLY" layoutX="188.0" layoutY="10.0" mnemonicParsing="false"
+                       onAction="#matchCaseAction" prefHeight="25.0" prefWidth="25.0" textAlignment="CENTER">
+                   <graphic>
+                       <ImageView fitHeight="23.0" fitWidth="23.0" preserveRatio="true">
+                           <Image url="@../../images/icons/match_case.png"/>
+                           <viewport>
+                               <Rectangle2D/>
+                           </viewport>
+                       </ImageView>
+                   </graphic>
+                   <padding>
+                       <Insets bottom="1.0" left="1.0" right="1.0" top="1.0"/>
+                   </padding>
+               </Button>
+               <Button fx:id="matchWholeWordButton" accessibleText="Match whole word" alignment="CENTER"
+                       contentDisplay="GRAPHIC_ONLY" layoutX="214.0" layoutY="10.0" mnemonicParsing="false"
+                       onAction="#matchWholeWordAction" prefHeight="25.0" prefWidth="25.0" textAlignment="CENTER">
+                   <graphic>
+                       <ImageView fitHeight="23.0" fitWidth="23.0" preserveRatio="true">
+                           <Image url="@../../images/icons/match_whole_word.png"/>
+                           <viewport>
+                               <Rectangle2D/>
+                           </viewport>
+                       </ImageView>
+                   </graphic>
+                   <padding>
+                       <Insets bottom="1.0" left="1.0" right="1.0" top="1.0"/>
+                   </padding>
+               </Button>
+              <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+              </padding>
+           </AnchorPane>
+           <Separator prefHeight="1.0" prefWidth="250.0"/>
+           <ListView fx:id="accountListView" fixedCellSize="72.0" prefHeight="513.0" prefWidth="250.0"
+                     VBox.vgrow="ALWAYS"/>
+       </VBox>
    </left>
    <center>
       <TabPane fx:id="accountTabPane" minHeight="565.0" minWidth="642.0" tabClosingPolicy="ALL_TABS" BorderPane.alignment="CENTER">

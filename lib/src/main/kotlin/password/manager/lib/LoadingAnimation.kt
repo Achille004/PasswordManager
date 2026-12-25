@@ -32,8 +32,8 @@ object LoadingAnimation {
     private val LOAD_ANIM_TIME_UNIT: Duration = Duration.millis(125.0)
 
     // Used for both mapping and caching timelines
-    private val elementMap: MutableMap<Any, ElementWithDisabler> = IdentityHashMap<Any, ElementWithDisabler>()
-    private val timelines: MutableMap<ElementWithDisabler, Timeline> = IdentityHashMap<ElementWithDisabler, Timeline>()
+    private val elementMap: MutableMap<Any, ElementWithDisabler> = IdentityHashMap()
+    private val timelines: MutableMap<ElementWithDisabler, Timeline> = IdentityHashMap()
 
     @JvmStatic
     fun start(vararg elements: Any) = elements.forEach(LoadingAnimation::start)

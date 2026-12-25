@@ -46,7 +46,7 @@ public class TestTransactionManager {
     }
 
     @AfterEach
-    void tearDown() {
+    void tearDown() throws InterruptedException {
         if (!manager.isShutdown()) {
             manager.shutdown();
         }
@@ -175,7 +175,7 @@ public class TestTransactionManager {
     }
 
     @Test
-    void testShutdown() {
+    void testShutdown() throws InterruptedException {
         TestingUtils.injectBasePath();
 
         assertFalse(manager.isShutdown(), "Manager should not be shut down initially");
@@ -186,7 +186,7 @@ public class TestTransactionManager {
     }
 
     @Test
-    void testShutdownIdempotent() {
+    void testShutdownIdempotent() throws InterruptedException {
         TestingUtils.injectBasePath();
 
         manager.shutdown();
@@ -234,7 +234,7 @@ public class TestTransactionManager {
 
         // The transaction reports the operation's own exception, with nothing of its own wrapped around it
         Throwable cause = thrown.getCause();
-        assertTrue(cause instanceof IllegalArgumentException, "The original failure should be reported as it is");
+        assertInstanceOf(IllegalArgumentException.class, cause, "The original failure should be reported as it is");
         assertEquals("Simulated failure", cause.getMessage(), "The original failure should be unaltered");
     }
 
@@ -255,13 +255,12 @@ public class TestTransactionManager {
 
         ExecutionException thrown =
             assertThrows(ExecutionException.class, () -> result.get(5, TimeUnit.SECONDS));
-        assertTrue(thrown.getCause() instanceof IllegalStateException,
-            "The transaction should report the failure that prevented the operation from starting");
+        assertInstanceOf(IllegalStateException.class, thrown.getCause(), "The transaction should report the failure that prevented the operation from starting");
         assertFalse(rollbackExecuted.get(), "Nothing ran, so there is nothing to roll back");
     }
 
     @Test
-    void testTransactionRefusedAfterShutdown() {
+    void testTransactionRefusedAfterShutdown() throws InterruptedException {
         TestingUtils.injectBasePath();
 
         manager.shutdown();
@@ -278,8 +277,7 @@ public class TestTransactionManager {
 
         ExecutionException thrown =
             assertThrows(ExecutionException.class, () -> result.get(5, TimeUnit.SECONDS));
-        assertTrue(thrown.getCause() instanceof IllegalStateException,
-            "A manager that has been shut down should refuse the transaction");
+        assertInstanceOf(IllegalStateException.class, thrown.getCause(), "A manager that has been shut down should refuse the transaction");
         assertFalse(executed.get(), "The operation should not have been started");
     }
 

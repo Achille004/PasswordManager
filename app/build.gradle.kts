@@ -84,6 +84,8 @@ tasks.jar {
 
 tasks.register("assembleAll") {
     group = DISTRIBUTION_GROUP
+    description = "Assembles all distribution artifacts (portable and installer packages)."
+
     dependsOn(tasks.named("assemblePortables"))
     dependsOn(tasks.named("assembleInstallers"))
 }

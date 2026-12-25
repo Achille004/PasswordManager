@@ -51,7 +51,7 @@ internal class AppTest {
             "oA633=",
             "mZ/66am5",
             "F1/nro1u4Y",
-            "5£@>4}7>\$Hv7",
+            $$"5£@>4}7>$Hv7",
             "2rq8KU*5E!)'*bal"
         )
 

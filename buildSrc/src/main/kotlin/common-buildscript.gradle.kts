@@ -49,7 +49,7 @@ tasks.compileJava {
 }
 
 javafx {
-    version = "27.0.1"
+    version = "27.0.1.1"
     modules = listOf("javafx.base", "javafx.controls", "javafx.fxml", "javafx.graphics")
 }
 

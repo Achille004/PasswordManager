@@ -135,6 +135,24 @@ public class TestUserPreferences {
 
     // #endregion
 
+    // #region Deserialization validation tests
+
+    @Test
+    void testDEKJsonMissingRequiredFieldThrows() {
+        String json = "{"
+                + "\"locale\":\"en\","
+                + "\"sortingOrder\":\"SOFTWARE\","
+                + "\"securityVersion\":\"ARGON2\","
+                + "\"pwSalt\":\"AQ==\","
+                + "\"pwIv\":\"AQ==\""
+                + "}";
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new ObjectMapper().readValue(json, UserPreferences.class));
+    }
+
+    // #endregion
+
     // #region setPasswordVerified tests
 
     @Test
@@ -250,7 +268,7 @@ public class TestUserPreferences {
     // #region Legacy hash-based migration tests (non-DEK)
 
     @Test
-    void testLegacyPBKDF2ExplicitUpgradesToDEK() throws Exception {
+    void testLegacyPBKDF2ExplicitUpgradesToDEK() {
         String password = "legacyPBKDF2Password";
         UserPreferences prefs = fromLegacyHashJson(password, SecurityVersion.PBKDF2, true);
 
@@ -269,7 +287,7 @@ public class TestUserPreferences {
     }
 
     @Test
-    void testLegacyPBKDF2WithoutVersionFallsBackToPBKDF2ThenUpgrades() throws Exception {
+    void testLegacyPBKDF2WithoutVersionFallsBackToPBKDF2ThenUpgrades() {
         String password = "legacyFallbackPassword";
         UserPreferences prefs = fromLegacyHashJson(password, SecurityVersion.PBKDF2, false);
 
@@ -285,7 +303,7 @@ public class TestUserPreferences {
     }
 
     @Test
-    void testLegacyARGON2NonDEKUpgradesToDEK() throws Exception {
+    void testLegacyARGON2NonDEKUpgradesToDEK() {
         String password = "legacyArgon2Password";
         UserPreferences prefs = fromLegacyHashJson(password, SecurityVersion.ARGON2, true);
 
@@ -301,7 +319,7 @@ public class TestUserPreferences {
     }
 
     @Test
-    void testLegacyWrongPasswordDoesNotUpgrade() throws Exception {
+    void testLegacyWrongPasswordDoesNotUpgrade() {
         String password = "legacyArgon2Password";
         UserPreferences prefs = fromLegacyHashJson(password, SecurityVersion.ARGON2, true);
 
@@ -314,7 +332,7 @@ public class TestUserPreferences {
 
     // #endregion
 
-    private static UserPreferences fromLegacyHashJson(String password, SecurityVersion legacyVersion, boolean includeSecurityVersion) throws Exception {
+    private static UserPreferences fromLegacyHashJson(String password, SecurityVersion legacyVersion, boolean includeSecurityVersion) {
         byte[] salt = deterministicSalt();
         byte[] hashedPassword = legacyVersion.hash(password, salt);
 

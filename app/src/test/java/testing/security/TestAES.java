@@ -27,7 +27,13 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +45,7 @@ import javax.crypto.AEADBadTagException;
 
 public class TestAES {
 
-    static SecureRandom random = AES.getStrongRandom();
+    static final SecureRandom random = AES.getStrongRandom();
 
     private byte[] salt, iv;
 
@@ -50,18 +56,29 @@ public class TestAES {
     }
 
     @Test
-    void testBLNS() throws GeneralSecurityException, IOException {
+    void testBLNS() throws Exception {
         try (InputStream stream = TestAES.class.getResourceAsStream("/blns.txt")) {
-
             assert stream != null;
 
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
                 String masterPass, pass;
+                List<Callable<Void>> tasks = new ArrayList<>();
 
                 while ((masterPass = readBlnsLine(reader)) != null && (pass = readBlnsLine(reader)) != null) {
-                    String currentMasterPass = masterPass;
-                    String currentPass = pass;
-                    testEncryptionDecryption(currentPass, currentMasterPass);
+                    String plaintext = pass;
+                    String password = masterPass;
+                    tasks.add(() -> {
+                        testEncryptionDecryption(plaintext, password);
+                        return null;
+                    });
+                }
+
+                int workerCount = Math.min(4, Math.max(2, Runtime.getRuntime().availableProcessors()));
+                try (ExecutorService executor = Executors.newFixedThreadPool(workerCount)) {
+                    List<Future<Void>> futures = executor.invokeAll(tasks);
+                    for (Future<Void> future : futures) {
+                        future.get();
+                    }
                 }
             }
         }

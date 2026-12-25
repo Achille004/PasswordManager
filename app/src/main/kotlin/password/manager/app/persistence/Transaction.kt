@@ -52,7 +52,7 @@ class Transaction
  */
 (private val transactionId: Int, private val description: String?) {
     private val operations: MutableList<Operation> = CopyOnWriteArrayList()
-    private val state = AtomicReference(State.ACTIVE)
+    private val state: AtomicReference<State> = AtomicReference(State.ACTIVE)
     // Used internally to determine if the transaction is in a terminal state (COMMITTED or ROLLED_BACK)
     // with a single read of the atomic reference, so that a positive check can be trusted without a CAS.
     private val isTerminalState: Boolean

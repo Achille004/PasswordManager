@@ -20,7 +20,6 @@ package testing.security;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.List;
@@ -181,8 +180,7 @@ public class TestAccountRepository {
     }
 
     @Test
-    void testGetDataCompletesExceptionallyWhenDecryptionFails()
-            throws GeneralSecurityException, InterruptedException, TimeoutException {
+    void testGetDataCompletesExceptionallyWhenDecryptionFails() throws GeneralSecurityException {
         TestingUtils.injectBasePath();
 
         AccountData data = new AccountData("TestSoftware", "TestUser", "SecurePassword123!");

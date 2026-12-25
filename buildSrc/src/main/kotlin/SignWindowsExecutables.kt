@@ -89,6 +89,7 @@ abstract class SignWindowsExecutables : DefaultTask() {
     abstract val timestampUrl: Property<String>
 
     init {
+        @Suppress("HttpUrlsUsage") // Digicert timestamp server requires HTTP, not HTTPS
         timestampUrl.convention("http://timestamp.digicert.com")
         onlyIf("signtool is only available on Windows") { PackagingUtils.isWindows }
         onlyIf("there are files or a source directory to sign") {

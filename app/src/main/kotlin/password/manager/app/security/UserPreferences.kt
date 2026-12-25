@@ -222,8 +222,9 @@ class UserPreferences {
         if (dekLocal == null && !legacyFieldsEmpty) {
             // Legacy mode: verify by comparing hashes
             val salt = checkNotNull(legacySalt) { "Legacy password salt is missing" }
+            val hashedPassword = checkNotNull(legacyHashedPassword) { "Legacy password hash is missing" }
             val hashedInput = this.securityVersion.hash(passwordToVerify, salt)
-            val match = Arrays.constantTimeAreEqual(legacyHashedPassword, hashedInput)
+            val match = Arrays.constantTimeAreEqual(hashedPassword, hashedInput)
 
             if (match) {
                 // Upgrade to DEK format; setPassword generates a new random salt
@@ -319,18 +320,26 @@ class UserPreferences {
 
             if (node.has("hashedPassword")) {
                 // Legacy hash-based format
-                val hashedPassword = node.get("hashedPassword").binaryValue()
-                val salt = node.get("salt").binaryValue()
+                val hashedPassword = node.requiredBinary("hashedPassword")
+                val salt = node.requiredBinary("salt")
                 return UserPreferences(locale, sortingOrder, securityVersion, hashedPassword, salt)
             } else {
                 // Current DEK-based format
                 requireNotNull(securityVersion) { "Missing securityVersion for DEK-based format" }
-                val pwEncDek = node.get("pwEncDek").binaryValue()
-                val pwSalt = node.get("pwSalt").binaryValue()
-                val pwIv = node.get("pwIv").binaryValue()
+                val pwEncDek = node.requiredBinary("pwEncDek")
+                val pwSalt = node.requiredBinary("pwSalt")
+                val pwIv = node.requiredBinary("pwIv")
                 return UserPreferences(locale, sortingOrder, securityVersion, pwEncDek, pwSalt, pwIv)
             }
         }
+
+        /**
+         * Returns the value of the specified field as a binary array, or throws an exception if it's missing.
+         */
+        private fun ObjectNode.requiredBinary(fieldName: String): ByteArray =
+            get(fieldName)
+                ?.binaryValue()
+                ?: throw IllegalArgumentException("User preferences are missing their $fieldName")
     }
     // #endregion
 
