@@ -36,12 +36,10 @@ object AppConfig {
         // Initialize this alongside the other object properties so the first read is always safe.
         val injectedBasePath = System.getProperty(INJECTED_BASE_PATH_KEY)
         if (injectedBasePath.isNullOrBlank()) {
+            val isWindows = "windows" in operatingSystem.lowercase(Locale.ROOT)
             Path.of(
                 userHome,
-                if (operatingSystem.lowercase(Locale.ROOT).contains("windows"))
-                    WINDOWS_PATH
-                else
-                    OS_FALLBACK_PATH
+                if (isWindows) WINDOWS_PATH else OS_FALLBACK_PATH
             )
         } else {
             Path.of(injectedBasePath)

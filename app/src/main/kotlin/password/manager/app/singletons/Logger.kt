@@ -21,10 +21,10 @@ import org.bouncycastle.util.Strings
 import password.manager.app.App
 import password.manager.app.AppConfig
 import password.manager.app.Utils
+import password.manager.app.Utils.formatNow
 import java.io.*
 import java.nio.file.Files
 import java.nio.file.Path
-import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.*
@@ -66,14 +66,14 @@ object Logger : Singleton() {
         val filePath: Path = AppConfig.basePath.resolve("logs")
         rotateLogs(filePath)
 
-        this.loggingPath = filePath.resolve(FOLDER_PREFIX + FILE_DTF.format(LocalDateTime.now()))
+        this.loggingPath = filePath.resolve(FOLDER_PREFIX + FILE_DTF.formatNow())
         loggingPath.toFile().mkdirs()
 
         logWriter = Utils.getFileWriter(loggingPath.resolve(LOG_FILE_NAME), false)
         stacktraceWriter = Utils.getFileWriter(loggingPath.resolve(STACKTRACE_FILE_NAME), false)
 
-        val msg: String = String.format(Locale.ENGLISH, INITIAL_MESSAGE, MSG_DTF.format(LocalDateTime.now())) + LINE_SEPARATOR
-        write(logWriter, StringBuilder(msg))
+        val msg: String = String.format(Locale.ENGLISH, INITIAL_MESSAGE, MSG_DTF.formatNow()) + LINE_SEPARATOR
+        write(logWriter, msg)
 
         // Log here since doing it in AppConfig would result in circular dependency
         addDebug("os.name: '${AppConfig.operatingSystem}'")
@@ -85,68 +85,68 @@ object Logger : Singleton() {
     fun addDebug(str: String, vararg args: Any?) {
         val formattedStr = String.format(Locale.ENGLISH, str, *args)
 
-        val logStrBuilder = StringBuilder()
-        logStrBuilder
-            .append(MSG_DTF.format(LocalDateTime.now()))
-            .append(" --- ")
-            .append(formattedStr)
-            .append(LINE_SEPARATOR)
+        val logStr = buildString {
+            append(MSG_DTF.formatNow())
+            append(" --- ")
+            append(formattedStr)
+            append(LINE_SEPARATOR)
+        }
 
-        write(logWriter, logStrBuilder)
+        write(logWriter, logStr)
     }
 
     fun addInfo(str: String, vararg args: Any?) {
         val formattedStr = String.format(Locale.ENGLISH, str, *args)
 
-        val logStrBuilder = StringBuilder()
-        logStrBuilder
-            .append(MSG_DTF.format(LocalDateTime.now()))
-            .append(" >>> ")
-            .append(formattedStr)
-            .append(LINE_SEPARATOR)
+        val logStr = buildString {
+            append(MSG_DTF.formatNow())
+            append(" >>> ")
+            append(formattedStr)
+            append(LINE_SEPARATOR)
+        }
 
-        write(logWriter, logStrBuilder)
+        write(logWriter, logStr)
     }
 
     fun addError(e: Throwable) {
         val currentErrCount = errCounter.incrementAndGet()
 
-        val logStrBuilder = StringBuilder()
-        logStrBuilder
-            .append(MSG_DTF.format(LocalDateTime.now()))
-            .append(" !!! An exception has been thrown, id=$currentErrCount. See '")
-            .append(STACKTRACE_FILE_NAME)
-            .append("' for details.")
-            .append(LINE_SEPARATOR)
-
-        // Write the stack trace to the stacktrace log file
-        val stacktraceStrBuilder = StringBuilder()
-        stacktraceStrBuilder
-            .append(MSG_DTF.format(LocalDateTime.now()))
-            .append(" => Exception id=$currentErrCount thrown while executing '")
-            .append(getCurrentMethodName(1))
-            .append("', follows error and full stack trace:")
-            .append(LINE_SEPARATOR)
-
-        try {
-            StringWriter().use { sw -> PrintWriter(sw).use { pw ->
-                e.printStackTrace(pw)
-                stacktraceStrBuilder.append(sw).append(LINE_SEPARATOR)
-            } }
-        } catch (e1: IOException) {
-            e1.printStackTrace()
+        val logStr = buildString {
+            append(MSG_DTF.formatNow())
+            append(" !!! An exception has been thrown, id=$currentErrCount. See '")
+            append(STACKTRACE_FILE_NAME)
+            append("' for details.")
+            append(LINE_SEPARATOR)
         }
 
-        write(logWriter, logStrBuilder)
-        write(stacktraceWriter, stacktraceStrBuilder)
+        // Write the stack trace to the stacktrace log file
+        val stacktraceStr = buildString {
+            append(MSG_DTF.formatNow())
+            append(" => Exception id=$currentErrCount thrown while executing '")
+            append(getCurrentMethodName(1))
+            append("', follows error and full stack trace:")
+            append(LINE_SEPARATOR)
+
+            try {
+                StringWriter().use { sw -> PrintWriter(sw).use { pw ->
+                    e.printStackTrace(pw)
+                    append(sw).append(LINE_SEPARATOR)
+                } }
+            } catch (e1: IOException) {
+                e1.printStackTrace()
+            }
+        }
+
+        write(logWriter, logStr)
+        write(stacktraceWriter, stacktraceStr)
     }
 
     // #region Private methods
     @Synchronized
-    private fun write(writer: FileWriter, buffer: StringBuilder) =
+    private fun write(writer: FileWriter, str: String) =
         synchronized(writer) {
             try {
-                writer.write(buffer.toString())
+                writer.write(str)
                 writer.flush()
             } catch (e: IOException) {
                 e.printStackTrace()

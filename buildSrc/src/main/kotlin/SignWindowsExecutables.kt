@@ -168,7 +168,7 @@ abstract class SignWindowsExecutables : DefaultTask() {
         PackagingUtils.findOnPath("signtool")?.let { return it.absolutePath }
 
         // Default Windows SDK layout: <Program Files>\Windows Kits\10\bin\<version>\<arch>\signtool.exe
-        val arch = if (System.getProperty("os.arch").contains("aarch64")) "arm64" else "x64"
+        val arch = if ("aarch64" in System.getProperty("os.arch")) "arm64" else "x64"
         return listOfNotNull(System.getenv("ProgramFiles(x86)"), System.getenv("ProgramFiles"))
             .map { File(it, "Windows Kits/10/bin") }
             .flatMap { it.listFiles()?.toList().orEmpty() }

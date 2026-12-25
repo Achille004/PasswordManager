@@ -71,10 +71,10 @@ open class ReadablePasswordFieldSkin @JvmOverloads constructor(
     @Suppress("UNNECESSARY_SAFE_CALL")
     override fun maskText(txt: String?): String? {
         val isReadable = readable?.get() ?: false
-        return txt ?.let {
-            if (skinnable is PasswordField && !isReadable) super.maskText(it)
-            else it
-        }
+        return (
+            if (skinnable is PasswordField && !isReadable) super.maskText(txt)
+            else txt
+        )
     }
 
     @Suppress("UNNECESSARY_SAFE_CALL")

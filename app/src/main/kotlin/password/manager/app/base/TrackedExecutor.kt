@@ -83,6 +83,7 @@ internal class TrackedExecutor(private val threadNamePrefix: String) : Executor 
      * @param command the runnable task
      * @throws RejectedExecutionException if this executor is shut down
      */
+    @Throws(RejectedExecutionException::class)
     override fun execute(command: Runnable) = lifecycleLock.withLock {
         if (!acceptingOperations) throw RejectedExecutionException("This executor is shut down")
         executor.execute(command)
@@ -97,6 +98,7 @@ internal class TrackedExecutor(private val threadNamePrefix: String) : Executor 
      * @throws IllegalStateException if called from one of this executor's worker threads
      * @throws InterruptedException if the current thread is interrupted while waiting
      */
+    @Throws(InterruptedException::class)
     fun shutdown() {
         check(!isWorkerThread.get()) {
             "shutdown() cannot be called from a worker thread, as it would wait for the calling operation"

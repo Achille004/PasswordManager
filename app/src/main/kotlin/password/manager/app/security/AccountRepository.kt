@@ -143,7 +143,7 @@ class AccountRepository(private val userPreferences: UserPreferences) : AutoClos
      */
     fun edit(account: Account, data: AccountData): CompletableFuture<Account?> {
         val originalState = synchronized(accounts) {
-            require(accounts.contains(account)) { "Account not found in list" }
+            require(account in accounts) { "Account not found in list" }
             // Capture complete original state for rollback using Account's memento pattern
             account.captureState()
         }
@@ -181,7 +181,7 @@ class AccountRepository(private val userPreferences: UserPreferences) : AutoClos
         userPreferences.dek
 
         val originalIndex: Int = synchronized(accounts) {
-            require(accounts.contains(account)) { "Account not found in list" }
+            require(account in accounts) { "Account not found in list" }
             // Capture index before transaction starts
             accounts.indexOf(account)
         }

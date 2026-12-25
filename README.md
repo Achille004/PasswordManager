@@ -134,6 +134,50 @@ The `--test-mode` argument selects an isolated profile. Its value can be `empty`
 
 Without a fixture selector, `manual` and `auto` use `ManualTestPassword.json`; its master password is `ManualTestPassword`. Each profile is created under `test-runs` in the project root, named with its start time and mode, and kept separate from the normal application data. Fixture accounts contain demonstration values only, and development fixtures are excluded from application JARs. Unknown modes and malformed arguments exit with an error.
 
+### Signing release artifacts
+
+Signing is optional. Keep signing properties in the user-level Gradle properties file rather than in this repository: `%USERPROFILE%\.gradle\gradle.properties` on Windows or `~/.gradle/gradle.properties` on Linux and macOS. Gradle also accepts them as `-P` properties, but avoid putting passwords directly on a command line.
+
+#### GPG signing
+
+The build supports Gradle's GPG command signer and its PGP key-ring signer. The GPG command signer requires `gpg` on `PATH`; the key-ring signer does not. Either configuration enables detached `.asc` signatures for portable ZIP/TAR archives and Linux DEB/RPM installers. Configure the GPG command signer with:
+
+```properties
+signing.gnupg.keyName = <key-id-or-name>
+signing.gnupg.passphrase = <key-passphrase>
+```
+
+or the Gradle PGP signer with its key ring:
+
+```properties
+signing.keyId = <key-id>
+signing.password = <key-passphrase>
+signing.secretKeyRingFile = <path-to-secret-keyring>
+```
+
+Then run `:app:assemblePortables` for the portable archives or `:app:assembleInstallers` for platform installers. If signing is not configured, portable archives are still built unsigned with a warning; Linux installer signing is skipped with a warning. Outputs are collected under `compiled/portables` and `compiled/installers`.
+
+#### Windows Authenticode signing
+
+Windows signing uses `signtool.exe` from the Windows SDK. The task searches `PATH` and the installed SDK automatically; set `windowsSigning.signtool` only to select a specific executable. Enable signing with `windowsSigning.enabled = true`, then choose a certificate source:
+
+```properties
+windowsSigning.enabled = true
+windowsSigning.certificateThumbprint = <sha1-thumbprint>
+```
+
+or use a PFX file:
+
+```properties
+windowsSigning.enabled = true
+windowsSigning.certificateFile = C:/path/to/signing.pfx
+windowsSigning.certificatePassword = <pfx-password>
+```
+
+If neither a PFX file nor thumbprint is configured, `signtool` selects the best certificate available in the Windows certificate store. `windowsSigning.timestampUrl` is optional and defaults to `http://timestamp.digicert.com`.
+
+With the option enabled, `:app:assembleInstallers` signs the app image and the collected Windows EXE/MSI installers. The signing tasks can also be run directly as `:app:signAppImage` and `:app:signWindowsInstallers`.
+
 ### AI
 
 _I deeply value transparency; it's part of open source, so I want to address the elephant in the room._

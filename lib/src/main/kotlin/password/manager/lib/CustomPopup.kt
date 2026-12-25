@@ -190,7 +190,7 @@ class CustomPopup private constructor(
          */
         @Throws(IllegalArgumentException::class)
         fun withFadingAnimation(fadeDuration: Duration): Builder {
-            require(!fadeDuration.lessThanOrEqualTo(Duration.ZERO)) { "Fade duration must be greater than zero" }
+            require(fadeDuration.greaterThan(Duration.ZERO)) { "Fade duration must be greater than zero" }
 
             popup.setFadingAnimation(fadeDuration)
             return this
@@ -270,12 +270,12 @@ class CustomPopup private constructor(
         fun calcY(start: Double, offset: Double, itemSize: Double, spacing: Double) = calculatorY(start, offset, itemSize, spacing)
 
         private object AlignmentDirection {
-            // Calculates the coordinate for the popup when aligned forwards (i.e. TOP_LEFT or BOTTOM_LEFT for X, TOP_LEFT or TOP_RIGHT for Y).
+            // Calculates the coordinate for the popup when aligned forwards (i.e., TOP_LEFT or BOTTOM_LEFT for X, TOP_LEFT or TOP_RIGHT for Y).
             // This is done by adding the specified spacing to the starting coordinate.
             @JvmStatic
             fun forwards(start: Double, offset: Double, itemSize: Double, spacing: Double) = start + spacing
 
-            // Calculates the coordinate for the popup when aligned backwards (i.e. TOP_RIGHT or BOTTOM_RIGHT for X, BOTTOM_LEFT or BOTTOM_RIGHT for Y).
+            // Calculates the coordinate for the popup when aligned backwards (i.e., TOP_RIGHT or BOTTOM_RIGHT for X, BOTTOM_LEFT or BOTTOM_RIGHT for Y).
             // This is done by starting from the end of the owner window (start + offset) and subtracting the popup's size and the specified spacing.
             @JvmStatic
             fun backwards(start: Double, offset: Double, itemSize: Double, spacing: Double) =  start + offset - itemSize - spacing

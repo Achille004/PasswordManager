@@ -36,6 +36,8 @@ import java.io.File
 import java.io.FileWriter
 import java.io.IOException
 import java.nio.file.Path
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.*
 import java.util.concurrent.Callable
 import java.util.concurrent.CompletableFuture
@@ -201,4 +203,9 @@ object Utils {
             action.run()
             null
         }
+
+    /**
+     * Formats the current date and time using this formatter.
+     */
+    fun DateTimeFormatter.formatNow(): String = format(LocalDateTime.now())
 }

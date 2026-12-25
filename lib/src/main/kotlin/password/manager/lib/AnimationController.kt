@@ -42,7 +42,7 @@ class AnimationController<T>(
     private val progressExtractor: (T) -> Double,
     private val progressProperty: DoubleProperty,
     private val styleFunction: (Double) -> KeyValue?,
-    destinationControl: Control
+    destinationControl: Control // Only used in init
 ) {
     private val attached = SimpleBooleanProperty()
     private var currentTimeline: Timeline? = null

@@ -61,14 +61,18 @@ object Utils {
         val feedback = result.feedback
 
         val message: String? = feedback?.let { fb ->
-            val messBldr = StringBuilder()
-            fb.warning?.let {
-                messBldr.append("Warning: ").append(it).append('\n')
+            buildString {
+                fb.warning?.let {
+                    append("Warning: ")
+                    append(it)
+                    append('\n')
+                }
+                fb.suggestion.forEach {
+                    append("Suggestion: ")
+                    append(it)
+                    append('\n')
+                }
             }
-            fb.suggestion.forEach {
-                messBldr.append("Suggestion: ").append(it).append('\n')
-            }
-            messBldr.toString()
         }
 
         return entropy to message
@@ -86,25 +90,22 @@ object Utils {
     fun passwordStrengthGradient(progress: Double): String {
         require(progress in 0.0..1.0) { "Progress must be between 0 and 1, received: $progress" }
 
-        // Start with red
-        val gradientStr = StringBuilder("linear-gradient(to right, #f00 0%, ")
+        return buildString {
+            append("linear-gradient(to right, #f00 0%, ")
 
-        // If progress is more than halfway, add yellow there and interpolate lime
-        // Otherwise, interpolate yellow
-        val interpolatedColor: Color
-        if (progress >= 0.5) {
-            gradientStr.append("#ff0 50%, ")
-            interpolatedColor = Color.YELLOW.interpolate(Color.LIME, progress * 2 - 1)
-        } else {
-            interpolatedColor = Color.RED.interpolate(Color.YELLOW, progress * 2)
+            // If progress is more than halfway, add yellow there and interpolate lime
+            // Otherwise, interpolate yellow
+            val interpolatedColor = if (progress >= 0.5) {
+                append("#ff0 50%, ")
+                Color.YELLOW.interpolate(Color.LIME, progress * 2 - 1)
+            } else {
+                Color.RED.interpolate(Color.YELLOW, progress * 2)
+            }
+
+            append("#")
+            append(toHex(interpolatedColor))
+            append(" 100%)")
         }
-
-        //
-        gradientStr.append("#")
-            .append(toHex(interpolatedColor))
-            .append(" 100%)")
-
-        return gradientStr.toString()
     }
 
     /**
@@ -128,5 +129,8 @@ object Utils {
     @JvmStatic
     fun doubleEquals(a: Double, b: Double): Boolean = abs(a - b) < DOUBLE_EPSILON
 
+    /**
+     * Toggles the value of a [BooleanProperty].
+     */
     fun BooleanProperty.toggle(): Unit = set(!get())
 }

@@ -183,7 +183,7 @@ class ManagerController : AbstractController() {
 
             val finalSearchText = if (isMatchCase) searchText else searchText.lowercase(defaultLocale)
             val wholeWordPredicate: Predicate<String> = { str: String ->
-                str.split(punctSplitRegex).dropLastWhile(String::isEmpty).contains(finalSearchText)
+                finalSearchText in str.split(punctSplitRegex).dropLastWhile(String::isEmpty)
             }
 
             filteredAccountList.predicate = { account: Account ->
@@ -192,7 +192,7 @@ class ManagerController : AbstractController() {
                 if (isMatchWholeWord) {
                     wholeWordPredicate.test(software) || wholeWordPredicate.test(username)
                 } else {
-                    software.contains(finalSearchText) || username.contains(finalSearchText)
+                    (finalSearchText in software) || (finalSearchText in username)
                 }
             }
         }))
@@ -329,7 +329,7 @@ class ManagerController : AbstractController() {
 
                 // Defer tasks to avoid conflicts on the underlying list of tabs
                 when {
-                    change.wasAdded() && !change.addedSubList.contains(homeTab) -> Platform.runLater {
+                    change.wasAdded() && homeTab !in change.addedSubList -> Platform.runLater {
                         tabPaneContent.remove(homeTab)
                     }
                     change.wasRemoved() && tabPaneContent.size <= 1 -> Platform.runLater {

@@ -314,6 +314,7 @@ class TransactionManager {
      * @throws IllegalStateException if called from a thread this manager runs its operations on
      * @throws InterruptedException if the current thread is interrupted while waiting
      */
+    @Throws(InterruptedException::class)
     fun shutdown() =
         try {
             trackedExecutor.shutdown()

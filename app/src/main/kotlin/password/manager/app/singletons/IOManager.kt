@@ -28,6 +28,7 @@ import javafx.scene.control.Alert
 import javafx.scene.control.ButtonType
 import password.manager.app.AppConfig
 import password.manager.app.Utils
+import password.manager.app.Utils.formatNow
 import password.manager.app.Utils.runOnFx
 import password.manager.app.base.SortingOrder
 import password.manager.app.base.SupportedLocale
@@ -194,9 +195,7 @@ object IOManager : Singleton() {
 
             // Move corrupted DATA_FILE to preserved with timestamp, but only if it exists
             if (DATA_FILE.exists()) {
-                val timestamp = DateTimeFormatter
-                    .ofPattern("yyyy-MM-dd_HH-mm-ss")
-                    .format(LocalDateTime.now())
+                val timestamp = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss").formatNow()
 
                 PRESERVED_PATH.toFile().mkdirs()
                 Files.move(

@@ -42,7 +42,6 @@ import password.manager.lib.CustomPopup
 import java.awt.Desktop
 import java.io.IOException
 import java.net.URL
-import java.util.LinkedList
 import java.util.ResourceBundle
 import java.util.function.UnaryOperator
 
@@ -199,28 +198,27 @@ class MainController : AbstractController() {
             val lower = "abcdefghijklmnopqrstuvwxyz".toCharArray()
             val upper = "ABCDEFGHIJKLMNOPQRTSUVWXYZ".toCharArray()
 
-            val stages = LinkedList<String>()
-            val currString = StringBuilder()
+            TITLE_STAGES = buildList {
+                val currString = StringBuilder()
 
-            for (c in title.toCharArray()) {
-                var isLower: Boolean = Character.isLowerCase(c)
-                var isUpper: Boolean = Character.isUpperCase(c)
+                for (c in title) {
+                    val isLower = Character.isLowerCase(c)
+                    val isUpper = Character.isUpperCase(c)
 
-                // If char can't be upper/lower, just append it
-                if (!(isLower || isUpper)) {
+                    // If char can't be upper/lower, just append it
+                    if (!(isLower || isUpper)) {
+                        currString.append(c)
+                        continue
+                    }
+
+                    val target = if (isLower) lower else upper
+                    for (i in 0..25) {
+                        add(currString.toString() + target[i])
+                        if (target[i] == c) break
+                    }
                     currString.append(c)
-                    continue
                 }
-
-                var target: CharArray = if (isLower) lower else upper
-                for (i in 0..25) {
-                    stages.add(currString.toString() + target[i])
-                    if (target[i] == c) break
-                }
-                currString.append(c)
-            }
-
-            TITLE_STAGES = stages.toTypedArray()
+            }.toTypedArray()
         }
     }
 }

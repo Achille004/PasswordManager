@@ -17,9 +17,10 @@
  */
 package password.manager.app
 
+import password.manager.app.Utils.formatNow
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
-import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -115,7 +116,7 @@ internal data class DevelopmentRun(val mode: Mode, val password: String?) {
 
         private fun fixtureFileName(selector: String): String {
             val fileName = if (selector.endsWith(".json", ignoreCase = true)) selector else "$selector.json"
-            require('/' !in fileName && '\\' !in fileName && ':' !in fileName && fileName != ".json") {
+            require(File.separatorChar !in fileName && File.pathSeparatorChar !in fileName && fileName != ".json") {
                 "Fixture selector must be a JSON file name without a path"
             }
             return fileName
@@ -125,7 +126,7 @@ internal data class DevelopmentRun(val mode: Mode, val password: String?) {
             val testRunsRoot = projectRoot.resolve(TEST_RUNS_DIRECTORY)
             Files.createDirectories(testRunsRoot)
 
-            val runName = "${RUN_NAME_FORMAT.format(LocalDateTime.now())}_${mode.argument}"
+            val runName = "${RUN_NAME_FORMAT.formatNow()}_${mode.argument}"
             var candidate = testRunsRoot.resolve(runName)
             var suffix = 1
             while (Files.exists(candidate)) {

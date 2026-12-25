@@ -17,7 +17,6 @@
  */
 package password.manager.app.singletons
 
-import java.util.ArrayList
 import java.util.LinkedHashMap
 import java.util.concurrent.locks.ReadWriteLock
 import java.util.concurrent.locks.ReentrantReadWriteLock
@@ -83,12 +82,12 @@ class SingletonRegistry {
 
     /** Closes registered instances in reverse registration order. */
     fun shutdownAll() {
-        val toClose = ArrayList<Singleton>()
-
-        lock.writeLock().withLock {
+        val toClose = lock.writeLock().withLock {
             shutdownsInProgress++
-            instances.keys.toList().asReversed().forEach { cls ->
-                instances.remove(cls)?.let(toClose::add)
+            buildList {
+                instances.keys.toList().asReversed().forEach { cls ->
+                    instances.remove(cls)?.let(::add)
+                }
             }
         }
 

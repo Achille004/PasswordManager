@@ -107,6 +107,8 @@ class App : Application() {
         }
     }
 
+    // Property may never be used if the application is closed before the login or first-run
+    // screen is completed, so it is lazily initialized
     private val switchToMain: BooleanProperty by lazy {
         SimpleBooleanProperty(false).apply {
             // Add the panel-switching listener

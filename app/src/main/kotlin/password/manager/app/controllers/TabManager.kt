@@ -59,7 +59,7 @@ internal class TabManager<T, U : AbstractController>(
 
     @JvmOverloads
     fun selectTab(tab: Tab, addIfMissing: Boolean = false) {
-        if (addIfMissing && !tabPane.tabs.contains(tab)) {
+        if (addIfMissing && tab !in tabPane.tabs) {
             tabPane.tabs.add(tabPane.tabs.size - 1, tab)
         }
         tabPane.selectionModel.select(tab)

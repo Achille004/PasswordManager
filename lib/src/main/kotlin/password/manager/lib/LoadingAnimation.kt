@@ -45,7 +45,7 @@ object LoadingAnimation {
             "Loading animations must be started on the JavaFX Application Thread"
         }
 
-        check(!elementMap.containsKey(element)) { "Loading animation is already running for this element" }
+        check(element !in elementMap) { "Loading animation is already running for this element" }
 
         val wrappedElement =
             try {

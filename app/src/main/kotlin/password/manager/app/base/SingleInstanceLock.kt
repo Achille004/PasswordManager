@@ -31,12 +31,11 @@ internal class SingleInstanceLock private constructor(
     private val lock: FileLock
 ) : AutoCloseable {
 
-    override fun close() = channel.use {
-        lock.release()
-    }
+    override fun close() = channel.use { lock.release() }
 
     companion object {
         /** Returns null when another process already holds the lock. */
+        @JvmStatic
         fun tryAcquire(lockFile: Path): SingleInstanceLock? {
             val absoluteLockFile = lockFile.toAbsolutePath()
             absoluteLockFile.parent?.let { Files.createDirectories(it) }

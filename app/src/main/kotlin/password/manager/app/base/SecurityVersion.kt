@@ -55,13 +55,13 @@ enum class SecurityVersion(
         }
     }),
     ARGON2({ bits: Int, field: String, salt: ByteArray ->
+        val generator = Argon2BytesGenerator()
         val params = Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
             .withParallelism(ARGON2_PARALLELISM)
             .withMemoryAsKB(ARGON2_MEMORY_KIB)
             .withIterations(ARGON2_ITERATIONS)
             .withSalt(salt)
             .build()
-        val generator = Argon2BytesGenerator()
 
         /*
          * From empirical testing, about 69.47 MB of memory is allocated during Argon2 initialization with the above parameters.
@@ -76,6 +76,8 @@ enum class SecurityVersion(
 
     /**
      * Hashes the given password using the embedded hashing function.
+     *
+     * This function is unused as of the latest security version, but is kept for backward compatibility with older versions.
      *
      * @param masterPassword The master password to hash.
      * @param salt  The salt used for hashing.

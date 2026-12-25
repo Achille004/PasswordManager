@@ -40,6 +40,7 @@ enum class SupportedLocale(
     ENGLISH(Locale.ENGLISH, "/images/flags/en.png"),
     ITALIAN(Locale.ITALIAN, "/images/flags/it.png");
 
+    // Flag image is lazily loaded to avoid unnecessary resource loading if not needed
     @delegate:Transient
     val flagImage: Image by lazy {
         Image(Utils.getResourceUrl(flagResourcePath).toExternalForm())
