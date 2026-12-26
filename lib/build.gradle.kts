@@ -16,14 +16,19 @@
     along with this program.  If not, see https://www.gnu.org/licenses/gpl-3.0.html.
  */
 
+object LibBuildConstants {
+    const val MODULE_NAME = "password.manager.lib"
+    const val MAIN_CLASS_NAME = "password.manager.lib.Main"
+}
+
 plugins {
     id("common-buildscript")
 }
 
 application {
     // Define the main class for the application.
-    mainModule = "password.manager.lib"
-    mainClass = "password.manager.lib.Main"
+    mainModule = LibBuildConstants.MODULE_NAME
+    mainClass = LibBuildConstants.MAIN_CLASS_NAME
 
     // JVM arguments
     applicationDefaultJvmArgs = listOf("--enable-native-access=javafx.graphics")

@@ -17,6 +17,12 @@
  */
 
 import org.gradle.api.tasks.JavaExec
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
+object AppBuildConstants {
+    const val MODULE_NAME = "password.manager.app"
+    const val MAIN_CLASS_NAME = "password.manager.app.App"
+}
 
 plugins {
     id("common-buildscript")
@@ -31,11 +37,20 @@ dependencies {
 }
 
 val appConfig = AppBuildConfig(project)
-val appModuleName = "password.manager.app"
-val appMainClassName = "password.manager.app.App"
+
+val modulePatchPaths = tasks.named<KotlinCompile>("compileKotlin")
+    .flatMap(KotlinCompile::destinationDirectory)
+    .let { dirProv: Provider<Directory> ->
+        val kotlinClassesDir = dirProv.get().asFile
+        val resourcesDir = sourceSets.main.get().output.resourcesDir
+        files(kotlinClassesDir, resourcesDir).asPath
+    }
+// JPMS sees module-info.class in classes/java/main, so patch in Kotlin classes and resources.
+val appModulePatchArgument = "--patch-module=${AppBuildConstants.MODULE_NAME}=$modulePatchPaths"
 
 // Enable the CLI on the regular run task only in debug builds. Packaged JARs never receive these JVM properties.
 tasks.named<JavaExec>("run") {
+    jvmArgs(appModulePatchArgument)
     if (appConfig.debugMode) {
         systemProperty("app.development.testMode.enabled", "true")
         systemProperty("app.development.projectRoot", rootProject.layout.projectDirectory.asFile.absolutePath)
@@ -49,11 +64,12 @@ tasks.register<JavaExec>("debugRun") {
 
     dependsOn(tasks.named("classes"))
     classpath = sourceSets.main.get().runtimeClasspath
-    mainModule.set(appModuleName)
-    mainClass.set(appMainClassName)
+    mainModule.set(AppBuildConstants.MODULE_NAME)
+    mainClass.set(AppBuildConstants.MAIN_CLASS_NAME)
     modularity.inferModulePath.set(true)
     workingDir = rootProject.projectDir
     jvmArgs(appConfig.defaultJvmArgs)
+    jvmArgs(appModulePatchArgument)
 
     systemProperty("app.development.testMode.enabled", "true")
     systemProperty("app.development.projectRoot", rootProject.layout.projectDirectory.asFile.absolutePath)
@@ -61,8 +77,8 @@ tasks.register<JavaExec>("debugRun") {
 
 application {
     // Define the main class for the application.
-    mainModule = appModuleName
-    mainClass = appMainClassName
+    mainModule = AppBuildConstants.MODULE_NAME
+    mainClass = AppBuildConstants.MAIN_CLASS_NAME
 
     // JVM arguments
     applicationDefaultJvmArgs = appConfig.defaultJvmArgs
