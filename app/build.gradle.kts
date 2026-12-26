@@ -50,6 +50,7 @@ val appModulePatchArgument = "--patch-module=${AppBuildConstants.MODULE_NAME}=$m
 
 // Enable the CLI on the regular run task only in debug builds. Packaged JARs never receive these JVM properties.
 tasks.named<JavaExec>("run") {
+    jvmArgs(appConfig.defaultJvmArgs)
     jvmArgs(appModulePatchArgument)
     if (appConfig.debugMode) {
         systemProperty("app.development.testMode.enabled", "true")
