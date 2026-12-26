@@ -41,9 +41,6 @@ import java.io.IOException
 import kotlin.system.exitProcess
 
 class App : Application() {
-    private var instanceLock: SingleInstanceLock? = null
-    private var developmentRun: DevelopmentRun? = null
-
     override fun init() {
         developmentRun = try {
             DevelopmentRun.prepare(parameters.raw)
@@ -51,13 +48,17 @@ class App : Application() {
             System.err.println("Cannot prepare the requested run: ${exception.message}")
             exitProcess(2)
         }
+
+        acquireInstanceLock()
     }
 
     override fun start(primaryStage: Stage) {
-        SingletonRegistry.global.installShutdownHook()
+        if (instanceLock == null) {
+            showInstanceLockFailure()
+            return
+        }
 
-        instanceLock = acquireInstanceLock()
-        if (instanceLock == null) return
+        SingletonRegistry.global.installShutdownHook()
 
         appHostServices = hostServices
         appScenePane = AnchorPane()
@@ -138,51 +139,40 @@ class App : Application() {
         try {
             SingletonRegistry.global.shutdownAll()
         } finally {
-            instanceLock?.close()
-            instanceLock = null
+            closeInstanceLock()
         }
 
-    private fun acquireInstanceLock(): SingleInstanceLock? {
-        var alertType = Alert.AlertType.INFORMATION
-        var messageKey = "instance_lock.already_running"
-        var details: String? = null
-
-        val lock = try {
-            SingleInstanceLock.tryAcquire(AppConfig.basePath.resolve(INSTANCE_LOCK_FILE))
-        } catch (exception: IOException) {
-            alertType = Alert.AlertType.ERROR
-            messageKey = "instance_lock.verification_error"
-            details = exception.message
-            null
-        } catch (exception: SecurityException) {
-            alertType = Alert.AlertType.ERROR
-            messageKey = "instance_lock.access_error"
-            details = exception.message
-            null
-        }
-
-        if (lock != null) return lock
-
+    private fun showInstanceLockFailure() {
+        val failure = checkNotNull(instanceLockFailure)
         val message = buildString {
-            append(ObservableResourceFactory.getValue(messageKey))
-            details?.takeIf { it.isNotBlank() }?.let {
+            append(ObservableResourceFactory.getValue(failure.messageKey))
+            failure.details?.takeIf { it.isNotBlank() }?.let {
                 append("\n\n")
                 append(it)
             }
         }
 
-        Alert(alertType).apply {
+        Alert(failure.alertType).apply {
             title = APP_NAME
             headerText = null
             contentText = message
             showAndWait()
         }
         Platform.exit()
-        return null
     }
 
     companion object {
-        private const val INSTANCE_LOCK_FILE = "instance.lock"
+        private const val INSTANCE_LOCK_FILE = ".instance.lock"
+
+        private data class InstanceLockFailure(
+            val alertType: Alert.AlertType,
+            val messageKey: String,
+            val details: String? = null
+        )
+
+        private var instanceLock: SingleInstanceLock? = null
+        private var instanceLockFailure: InstanceLockFailure? = null
+        private var developmentRun: DevelopmentRun? = null
 
         @JvmField
         val APP_NAME: String = System.getProperty("app.name", "Password Manager")
@@ -208,6 +198,34 @@ class App : Application() {
             private set
 
         @JvmStatic
-        fun main(args: Array<String>) = launch(App::class.java, *args)
+        fun main(args: Array<String>) = Application.launch(App::class.java, *args)
+
+        private fun acquireInstanceLock() {
+            instanceLockFailure = null
+            try {
+                instanceLock = SingleInstanceLock.tryAcquire(AppConfig.basePath.resolve(INSTANCE_LOCK_FILE))
+                if (instanceLock == null) {
+                    instanceLockFailure = InstanceLockFailure(Alert.AlertType.INFORMATION, "instance_lock.already_running")
+                }
+            } catch (exception: IOException) {
+                instanceLockFailure = InstanceLockFailure(
+                    Alert.AlertType.ERROR,
+                    "instance_lock.verification_error",
+                    exception.message
+                )
+            } catch (exception: SecurityException) {
+                instanceLockFailure = InstanceLockFailure(
+                    Alert.AlertType.ERROR,
+                    "instance_lock.access_error",
+                    exception.message
+                )
+            }
+        }
+
+        private fun closeInstanceLock() {
+            val lock = instanceLock ?: return
+            instanceLock = null
+            lock.close()
+        }
     }
 }

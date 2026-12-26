@@ -98,7 +98,7 @@ internal data class DevelopmentRun(val mode: Mode, val password: String?) {
                 fixturePath.takeIf(Files::isRegularFile)
                     ?: throw IllegalStateException("Development fixture not found: $fixturePath")
             }
-            val basePath = createRunDirectory(projectRoot, mode)
+            val basePath = createRunDirectory(projectRoot, mode, fixture?.fileName?.toString())
 
             val password = fixture?.let { fixturePath ->
                 val fixtureName = fixturePath.fileName.toString()
@@ -122,19 +122,26 @@ internal data class DevelopmentRun(val mode: Mode, val password: String?) {
             return fileName
         }
 
-        private fun createRunDirectory(projectRoot: Path, mode: Mode): Path {
+        private fun createRunDirectory(projectRoot: Path, mode: Mode, fileName: String?): Path {
             val testRunsRoot = projectRoot.resolve(TEST_RUNS_DIRECTORY)
             Files.createDirectories(testRunsRoot)
 
-            val runName = "${RUN_NAME_FORMAT.formatNow()}_${mode.argument}"
+            val runName = RUN_NAME_FORMAT.formatNow()
             var candidate = testRunsRoot.resolve(runName)
+
+            // If the run name already exists, append a suffix to avoid overwriting previous runs.
             var suffix = 1
             while (Files.exists(candidate)) {
                 candidate = testRunsRoot.resolve("$runName-$suffix")
                 suffix++
             }
 
-            return Files.createDirectory(candidate)
+            // Write the mode and optional fixture name to a file for reference.
+            val result = Files.createDirectory(candidate)
+            val modeFile = result.resolve("MODE.txt")
+            Files.writeString(modeFile, mode.name + (fileName?.let { " ($it)" } ?: ""))
+
+            return result
         }
     }
 }

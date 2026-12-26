@@ -17,6 +17,7 @@
  */
 package password.manager.app.base
 
+import java.io.IOException
 import java.nio.channels.FileChannel
 import java.nio.channels.FileLock
 import java.nio.channels.OverlappingFileLockException
@@ -24,14 +25,20 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.StandardOpenOption.WRITE
+import java.nio.file.attribute.DosFileAttributeView
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Holds an operating-system file lock for the lifetime of the application. */
 internal class SingleInstanceLock private constructor(
     private val channel: FileChannel,
     private val lock: FileLock
 ) : AutoCloseable {
+    private val closed = AtomicBoolean()
 
-    override fun close() = channel.use { lock.release() }
+    override fun close() {
+        if (!closed.compareAndSet(false, true)) return
+        channel.use { lock.release() }
+    }
 
     companion object {
         /** Returns null when another process already holds the lock. */
@@ -44,6 +51,15 @@ internal class SingleInstanceLock private constructor(
             var channelTransferred = false
 
             try {
+                // Try setting the hidden attribute when the filesystem provider supports DOS attributes (by default on NTFS, FAT, etc.).
+                // Support on Linux/macOS is not guaranteed, as far as I'm aware (though it actually works on some systems, for example on Debian 13 with ext4 and OpenJDK).
+                try {
+                    Files.getFileAttributeView(absoluteLockFile, DosFileAttributeView::class.java)
+                        ?.setHidden(true)
+                } catch (_: IOException) {
+                    // If it fails whatever, too bad. Application will work just fine.
+                }
+
                 val fileLock = try {
                     channel.tryLock()
                 } catch (_: OverlappingFileLockException) {
